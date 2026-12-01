@@ -42,6 +42,8 @@ Because limits are per endpoint, heavy traffic on `POST /post` does not consume 
 
 These are **daily limits per connected social account**, counted per **UTC calendar day** by the post's scheduled date. The quota is keyed by the **platform account itself** (platform + account id), not by the connection or the team - so the same real account connected more than once (reconnected, or added to multiple teams) **shares a single quota**.
 
+When you pick a page, channel or location after signing in, the account id is the one you picked, not the login. For example, one Google login connected in several teams, each with a different Google Business location selected, gives each location its own quota. Teams that select the same location share one.
+
 ### Posting daily limits per platform per tier
 
 | Platform | FREE | PRO | BUSINESS | 

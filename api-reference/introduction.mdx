@@ -79,7 +79,7 @@ Organization (your account)
 - **`teamId` is required** on most endpoints (creating posts, uploading media, connecting accounts). Think of a team as a "workspace" or "project" - it groups related social accounts together.
 - **API keys are org-level.** One key gives you access to all teams in the organization.
 - **Webhooks are org-level.** You get events for all teams from a single webhook endpoint.
-- **Rate limits are per team.** Each team has its own daily posting quota. Five teams means five independent limits. See [Rate Limits](/api-reference/rate-limits).
+- **Daily posting limits are per connected account, not per team.** Each platform account (for example a Facebook Page or a Google Business location) has its own daily quota. The same account connected in five teams shares one quota; five different accounts have five. See [Rate Limits](/api-reference/rate-limits).
 - **Monthly post caps are org-level.** The total monthly posts across all teams are capped by your subscription tier.
 
 <Tip>
