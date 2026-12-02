@@ -331,7 +331,7 @@ Available actions depend on the platform and the permissions reported in `platfo
 
 Check `platformData.canDelete`, `canHide`, `canLike`, and `canModerate` before showing controls. The platform can still reject an action if the connected account does not own or moderate the target comment.
 
-For YouTube `APPROVE` or `REJECT`, optional `banAuthor: true` asks YouTube to ban the comment author as part of the moderation action.
+On YouTube, `DELETE` only works for comments your channel wrote. To remove someone else's comment from your video, use `REJECT`: YouTube hides it and the replies under it, and a rejected comment cannot be published again. Add `banAuthor: true` to `REJECT` to also hide the author from your channel, which hides their other comments too and rejects their future ones. YouTube refuses `banAuthor` with `APPROVE`.
 
 ## Retry A Failed Comment
 
