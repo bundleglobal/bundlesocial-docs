@@ -145,7 +145,7 @@ Mentions: discover URNs with `integrations:trigger linkedin:mentions --data '{"q
 | `shareToFeed` | boolean | Reels only - also show in the Feed tab. |
 | `collaborators` | string[] | Usernames to invite as collaborators. |
 | `tagged` | `{ username, x?, y? }[]` | People tags for a single-image post. |
-| `locationId` | string | A location id - discover with `integrations:trigger instagram:locations --data '{"q":"..."}'`. |
+| `locationId` | string | A location Page ID. Find one with `GET /api/v1/misc/instagram/locations?teamId=...&q=...` ([Instagram](/api-reference/platforms/instagram#instagram-misc-endpoints)). |
 | `autoFitImage` / `autoCropImage` | boolean | Let bundle.social fit/crop the image to a valid aspect ratio. |
 | `trialParams` | `{ graduationStrategy: "MANUAL" \| "SS_PERFORMANCE" }` | Reels only - trial reels are shown to non-followers first. |
 | `isPaidPartnership` | boolean | Adds the native "Paid partnership" label. Implied by `brandedContentSponsors`; use alone for a label without a named sponsor. |
