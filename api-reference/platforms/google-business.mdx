@@ -114,8 +114,12 @@ Full guide: [Google Business Reviews](/api-reference/platforms/google-business-r
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `eventTitle` | `string` | Event title. Max 58 characters. |
-| `eventStartDate` | `date` | Event start date. |
-| `eventEndDate` | `date` | Event end date. |
+| `eventStartDate` | `string` | Event start, as local time at the business location, e.g. `2027-04-10T19:00:00`. |
+| `eventEndDate` | `string` | Event end, as local time at the business location. |
+
+<Note>
+Google stores event and offer times as a date and clock time with no timezone. We send the clock time exactly as you write it and ignore any offset: `2027-04-10T19:00:00`, `2027-04-10T19:00:00+01:00` and `2027-04-10T19:00:00Z` all show as 19:00.
+</Note>
 
 ### Offer-Specific Fields
 
