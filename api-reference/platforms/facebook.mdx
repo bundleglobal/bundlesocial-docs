@@ -146,6 +146,20 @@ GET /api/v1/misc/facebook/pages?teamId=team_123&q=https://www.facebook.com/nike
 Search uses Meta's Page search, which only returns public Pages. Personal profiles and groups can't be found or mentioned. If the Facebook account is missing the required permissions, the endpoint returns `400` asking you to reconnect it.
 </Note>
 
+### Posts Your Page Is Tagged In
+
+**Endpoint:** `GET /api/v1/misc/facebook/tagged-posts`
+
+| Param | Required | Description |
+| :--- | :--- | :--- |
+| `teamId` | Yes | Team with a connected Facebook Page. |
+| `limit` | No | Page size, 1-100. Defaults to 25. |
+| `cursor` | No | `nextCursor` from the previous page. |
+
+Returns public posts in which the Page is tagged, newest first: `{ items: [{ id, message, createdTime, permalinkUrl }], nextCursor }`. `nextCursor` is `null` on the last page. The author is not returned, because Facebook only shows it to the person who wrote the post.
+
+To be told about new mentions as they happen, subscribe a webhook to [`mention.received`](/api-reference/webhooks#page-mentions-payload).
+
 ---
 
 ## Analytics

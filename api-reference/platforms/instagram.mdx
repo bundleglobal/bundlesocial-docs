@@ -129,6 +129,13 @@ Instagram audio search for Reels is documented separately: [Instagram Music Libr
 - Private accounts and some non-business/non-creator accounts may not be discoverable and can return `exists: false`.
 - In our tests, business discovery can sometimes return `false` for accounts that are still valid for publishing tags. In other words: lookup may fail, while tagging that same username in publish payload can still work.
 
+#### `GET /misc/instagram/tagged-media`
+- Purpose: public posts by other accounts in which the connected Instagram account is tagged, newest first.
+- Query: `teamId`, `limit` (1-100, default 25), `cursor` (`nextCursor` from the previous page).
+- Response: `{ items: [{ id, username, caption, mediaType, mediaUrl, permalink, timestamp, likeCount, commentsCount }], nextCursor }`. `nextCursor` is `null` on the last page.
+- Works for both connection methods (`FACEBOOK` and `INSTAGRAM`).
+- Only photo tags count: an @mention in a caption without a tag is not included, and private media is never returned. Instagram leaves out `mediaUrl` for some videos and `likeCount` when the owner hides likes.
+
 #### `GET /misc/instagram/locations`
 - Purpose: search Facebook Pages with physical location data and return IDs for `data.INSTAGRAM.locationId`.
 - Query: `teamId`, `q` (search text), `limit` (1-25, default 10).

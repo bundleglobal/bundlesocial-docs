@@ -41,6 +41,11 @@ The login needs the **Admin or Collaborator** role on a profile for it to be lis
 | `text` | `string` | Alias for Spotlight `description`, max 160 characters. `description` takes precedence. |
 | `locale` | `string` | Spotlight locale in `en_US` format. Defaults to `en_US`. |
 | `skipSaveToProfile` | `boolean` | Spotlight only. Ask Snapchat not to save the Spotlight to the Public Profile. Defaults to `false`. |
+| `link` | `string` | `STORY` and `SPOTLIGHT` only. Full `http://` or `https://` URL on a public domain, opened by tapping a link sticker on the Snap. Videos with a link must be vertical 9:16. |
+| `linkStickerText` | `string` | Text on the link sticker, max 40 characters, one line, no emoji. Defaults to the linked page's title. Needs `link`. |
+| `linkStickerPlacement` | `{ centerX, centerY }` | Where the sticker's center sits, each from `0` to `1` (fraction of width from the left, of height from the top). Defaults to the center. Needs `link`. |
+
+Every Snap posted with a `link` gets a link sticker. `SAVED_STORY` does not support links and returns `400`.
 
 ### Story Example
 
