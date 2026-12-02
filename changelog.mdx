@@ -6,6 +6,28 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-02">
+**Webhook retries over hours, not seconds:** a failed delivery is retried 5 times, 1 min, 5 min, 30 min, 2 h and 6 h after each failed attempt, so an endpoint that is down for a few hours still gets the event. It used to be 3 attempts within about 90 seconds. A resend starts the full schedule again. See [Webhooks](/api-reference/webhooks).
+
+**Facebook Page mentions:** the new `mention.received` webhook fires when someone mentions a connected Facebook Page in a post or comment. It is opt-in: add it to the webhook's `events`, since webhooks without an event filter don't receive it. Available with Meta inbox and automations access. See [Page Mentions Payload](/api-reference/webhooks#page-mentions-payload).
+
+**Tagged posts:** `GET /api/v1/misc/facebook/tagged-posts` lists public posts the Page is tagged in, and `GET /api/v1/misc/instagram/tagged-media` lists public media the Instagram account is tagged in. Both are paginated with `limit` and `cursor`. See [Facebook](/api-reference/platforms/facebook#posts-your-page-is-tagged-in) and [Instagram](/api-reference/platforms/instagram#get-misc-instagram-tagged-media).
+
+**Snapchat link stickers:** `data.SNAPCHAT.link` adds a link sticker to a Story or Spotlight, with optional `linkStickerText` and `linkStickerPlacement`. See [Post Options](/api-reference/platforms/snapchat#post-options).
+
+**Google Business Profile event and offer times are local:** `eventStartDate` and `eventEndDate` are read as the clock time at the business location and any offset is ignored, so `19:00+01:00` and `19:00Z` both show as 19:00. Values sent with `Z` publish as before. See [Google Business Profile](/api-reference/platforms/google-business).
+
+**Removing other people's YouTube comments:** channel owners can now `REJECT` (optionally with `banAuthor: true`) third-party comments on their videos. `DELETE` still works only for your own comments. See [Comments](/api-reference/comments).
+
+**API keys stay inside their organization:** a key now reaches only teams, posts and comments of the organization it was created in, even when the same person owns several organizations. Requests for another organization's team return `403`. Use a key from that organization instead.
+
+**Two-factor sign in for the dashboard:** turn on an authenticator app with recovery codes in your account settings, and organization owners can require it for every member. API keys are not affected.
+
+**Smaller fixes:** Facebook raw post analytics include `post_video_views` again, long Bluesky video uploads no longer fail with `401`, and clearer errors when a YouTube login has no channel (pick the Brand Account) or a Snapchat Public Profile needs the Admin or Owner role.
+
+**SDK 2.74.0** adds these methods and fields.
+</Update>
+
 <Update label="2026-11-26">
 **Facebook Reels AI disclosure:** `data.FACEBOOK.isAiGenerated: true` marks a Reel as made or edited with AI. Ignored for posts and Stories. See [Post Options](/api-reference/platforms/facebook#post-options).
 

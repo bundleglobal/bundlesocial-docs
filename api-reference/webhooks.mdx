@@ -38,6 +38,7 @@ Webhooks are how you know if a post actually went live or failed permanently. In
 | `team.created` | A new team was created |
 | `team.updated` | Team details changed (name, avatar, social accounts added/removed) |
 | `team.deleted` | A team was deleted |
+| `mention.received` | Someone mentioned your Facebook Page in a post or comment. **Opt-in:** sent only to webhooks that list it in `events`. See [Page Mentions](#page-mentions-payload). |
 
 <Note>
 `team.updated` also fires when a social account is added to or removed from a team - so you don't need to listen to social account events separately if you're already tracking teams.
@@ -154,6 +155,34 @@ A `POSTED` post can still carry a non-fatal warning in `data.errors`, for exampl
 
 It's sent once per post. `externallyDeletedAt` never changes after that, and the post stops getting analytics refreshes. Platform terms generally require you to delete the post and its stats on your side when you receive it. Webhooks with no event filter receive it automatically, so make sure your handler ignores event types it doesn't know.
 
+### Page Mentions Payload
+
+`mention.received` fires when someone mentions a connected Facebook Page in a post or a comment. It is opt-in: a webhook without an event filter does not receive it, so add `mention.received` to the webhook's `events` to get it.
+
+```json
+{
+  "type": "mention.received",
+  "data": {
+    "platform": "FACEBOOK",
+    "organizationId": "org_123",
+    "teamId": "team_xyz",
+    "socialAccountId": "sa_789",
+    "item": "post",
+    "postId": "123456789012_987654321098",
+    "commentId": null,
+    "message": "Great evening with @Your Page!",
+    "senderId": "102938475610",
+    "senderName": "Jane Doe",
+    "createdAt": "2026-12-02T18:30:00.000Z"
+  }
+}
+```
+
+- `item` is `post` or `comment`. For a comment, `commentId` is set and `postId` is the post it belongs to.
+- Meta sends only ids and the text, so the post itself is not included. Fetch it from the Graph API if you need more.
+- Nothing is stored on our side: the mention reaches you only through this webhook.
+- Available for Facebook Pages in organizations with access to Meta inbox and automations (the same access comment automations need). Instagram mentions are not covered.
+
 ### Comment Events Payload
 
 ```json
@@ -235,11 +264,11 @@ We really try to deliver your webhooks. Here's how hard we try:
 | Setting | Value |
 | :--- | :--- |
 | Timeout | 15 seconds per request |
-| Max attempts | 3 (initial + 2 retries) |
-| Backoff | Exponential, starting at 30 seconds |
+| Max attempts | 6 (initial + 5 retries) |
+| Retry schedule | 1 min, 5 min, 30 min, 2 h, 6 h after each failed attempt (about 8.6 hours in total) |
 | Concurrency | We process up to 50 deliveries simultaneously |
 
-So if your server is down, we'll try 3 times with increasing delays. After that, the event is marked as failed and we move on. We're persistent, not obsessive.
+So if your server is down for a few hours, you still get the event once it's back. After the 6th failed attempt, the event is marked as failed and we move on. We're persistent, not obsessive. A resend from the dashboard or the API starts the full schedule again.
 
 ### Auto-Disable (The Safety Net)
 
