@@ -142,7 +142,7 @@ Once automations are turned on for your organization:
 1. **Reconnect your Facebook and Instagram accounts** with `withMessagingScope: true`. This covers accounts that were already connected before the switch. Until they are reconnected they have no messaging permissions, and we don't receive their new comments either, so no flow on them can ever fire.
 2. **Subscribe each account to messages** with `POST /api/v1/social-account/messaging/enable`. This registers it for Meta's message webhooks. It's needed for any flow that reacts to DMs or button taps, or sends DMs or private replies. A flow that only replies publicly or likes comments works without it. Both steps are two API calls, see [Direct Messages → Setup](/api-reference/direct-messages/setup).
 3. **TikTok** accounts need comment management permissions. A regular TikTok connection has them. If publishing a flow complains about permissions, reconnect the account. Also give every TikTok flow a 5-10 second [delay](/api-reference/automations/building-flows#delays).
-4. **Comment flows** cover one post or all of them. Set `postId` to a post published through bundle.social to cover that post. Leave `postId` out to cover every post on the account, including posts published outside bundle.social (directly in the Instagram, Facebook or TikTok app).
+4. **Comment flows** cover one post or all of them. Set `postId` to a post published through bundle.social to cover that post. For a post made directly in the Instagram, Facebook or TikTok app, set `platformPostId` to the platform's own post ID instead. Leave both out to cover every post on the account, including posts published outside bundle.social.
 5. **Your webhook endpoint accepts the new events** (see [Webhooks](/api-reference/automations/webhooks)).
 
 If an account is missing permissions, publishing the flow fails with a clear message such as `Instagram account must be reconnected with messaging permissions`.
@@ -153,6 +153,7 @@ If an account is missing permissions, publishing the flow fails with a clear mes
 | :--- | :--- |
 | `teamId`, `socialAccountId` | `GET /api/v1/team/:id` returns the team with its `socialAccounts[]`. `messaging/enable` also returns the `socialAccountId`. |
 | `postId` | The `id` you got back from `POST /api/v1/post`. It's the bundle.social post, not the Instagram or TikTok post ID. Optional: leave it out for a flow on all posts. |
+| `platformPostId` | The platform's own post ID, for a post published outside bundle.social. It's the `externalId` of the post in `GET /api/v1/post-history-import/posts` (run a [post history import](/api-reference/import-posts) first; a post also shows up there after its first comment), or `comment.externalPostId` of a `comment.received` [webhook](/api-reference/automations/webhooks). Instagram: the numeric media ID, not the code in an instagram.com link. TikTok: the numeric video ID. Facebook: `{pageId}_{postId}`. For a Facebook Reel or video take it from a comment's `externalPostId`, because the import lists those under their video ID. |
 | `conversationId` | `GET /api/v1/conversations`, or any `conversation.*` [webhook](/api-reference/automations/webhooks) |
 | `fetchedCommentId` | The `comment.id` of a `comment.received` [webhook](/api-reference/automations/webhooks), or `GET /api/v1/comment/import/comments` |
 | `senderExternalIds` | A person's platform ID: `externalParticipantId` on a conversation, or `authorExternalId` on a comment |
@@ -195,7 +196,7 @@ Flows are versioned, so you can edit safely while the old version keeps running.
 
 | Trigger | Instagram | Facebook | TikTok | Fires when |
 | :--- | :---: | :---: | :---: | :--- |
-| `COMMENT_CREATED` | ✅ | ✅ | ✅ | Someone comments on the post in `postId`, or on any post of the account if `postId` is left out |
+| `COMMENT_CREATED` | ✅ | ✅ | ✅ | Someone comments on the post in `postId` or `platformPostId`, or on any post of the account if both are left out |
 | `DM_RECEIVED` | ✅ | ✅ | - | Someone sends a DM to the account |
 | `QUICK_REPLY_CLICKED` | ✅ | ✅ | - | Someone taps one of your quick replies |
 | `BUTTON_CLICKED` | ✅ | ✅ | - | Someone taps a `POSTBACK` button, an ice breaker, or a persistent menu item |
@@ -230,7 +231,7 @@ Some combinations make no sense (or Meta forbids them), so publishing rejects th
 Check in this order:
 
 1. Was the account reconnected **after** automations were turned on for your organization? Accounts connected earlier don't send us comments or DMs. See [Before You Start](/api-reference/automations#before-you-start).
-2. Is it a comment flow with a `postId`? That post must be published through bundle.social on the same account. Also, when a post has its own flow that matches the comment, flows on all posts don't run for it (see [Comment Flows](/api-reference/automations/how-flows-behave#comment-flows)).
+2. Is it a comment flow with a `postId`? That post must be published through bundle.social on the same account. With a `platformPostId`, check that it is the ID comments on that post arrive with (`comment.externalPostId` in `comment.received`). Also, when a post has its own flow that matches the comment, flows on all posts don't run for it (see [Comment Flows](/api-reference/automations/how-flows-behave#comment-flows)).
 3. Did you edit it after publishing? Edits are drafts until you publish again.
 4. Do the keywords really match? They match whole words: `"link"` won't match "links".
 5. Look at the executions. If runs are there as `SKIPPED`, `error.code` tells you why. No error means a condition stopped the run, `output.skippedAtStepId` says which one.
@@ -255,7 +256,7 @@ Most likely TikTok wasn't ready for the comment yet when the step ran. Set `acti
 
 ### "Can one flow cover all my posts?"
 
-Yes. Leave `postId` out of the `COMMENT_CREATED` trigger and the flow reacts to comments on every post of the account, including posts published outside bundle.social. You can still add flows for single posts: when one of them matches a comment, it runs instead of the all-posts flows. See [Comment Flows](/api-reference/automations/how-flows-behave#comment-flows).
+Yes. Leave `postId` out of the `COMMENT_CREATED` trigger and the flow reacts to comments on every post of the account, including posts published outside bundle.social. You can still add flows for single posts, with `postId` or, for posts published outside bundle.social, `platformPostId`: when one of them matches a comment, it runs instead of the all-posts flows. See [Comment Flows](/api-reference/automations/how-flows-behave#comment-flows).
 
 ### "Can I stop automations for one conversation when a human takes over?"
 
