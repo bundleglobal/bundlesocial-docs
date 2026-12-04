@@ -6,6 +6,16 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-04">
+**Comment automations on posts published outside bundle.social:** a `COMMENT_CREATED` trigger can now cover one such post with `platformPostId`, the platform's own ID of the post (Instagram media ID, TikTok video ID, or Facebook `{pageId}_{postId}`). Send it instead of `postId`. See [Building Flows](/api-reference/automations/building-flows).
+
+**X text counted like X:** the text limit now counts every link as 23 characters and emoji and CJK characters as 2, the way X does, so a post that X accepts is no longer refused for length, and one X would refuse is caught before publishing. See [Twitter/X](/api-reference/platforms/twitter).
+
+**A post publishes once per platform:** in rare cases a team with the same account connected twice published a post twice. Connecting an account that is already in the team no longer adds a second copy.
+
+**SDK 2.75.0** adds `platformPostId` to automation triggers.
+</Update>
+
 <Update label="2026-12-02">
 **Webhook retries over hours, not seconds:** a failed delivery is retried 5 times, 1 min, 5 min, 30 min, 2 h and 6 h after each failed attempt, so an endpoint that is down for a few hours still gets the event. It used to be 3 attempts within about 90 seconds. A resend starts the full schedule again. See [Webhooks](/api-reference/webhooks).
 
