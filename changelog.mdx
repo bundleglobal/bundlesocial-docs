@@ -13,6 +13,12 @@ keywords: ["product updates", "new features", "release notes", "social media api
 
 **A post publishes once per platform:** in rare cases a team with the same account connected twice published a post twice. Connecting an account that is already in the team no longer adds a second copy.
 
+**Facebook views for Instagram posts:** with raw analytics enabled, Instagram raw post analytics now include `crossposted_views` (Instagram + Facebook, the number the Instagram app shows on a Reel shared to Facebook), `facebook_views`, and `total_views` for accounts connected through Facebook Login. See [Instagram](/api-reference/platforms/instagram#facebook-views-in-raw-post-analytics).
+
+**Avatars stay put:** disconnecting or copying a social account no longer deletes the profile picture of the other copies, and a missing avatar is stored again on the next account refresh.
+
+**MCP:** tool hints are more precise. Only tools that delete, overwrite a setting or post publicly are marked `destructiveHint`, so uploads, imports and refreshes are no longer confirmed like deletes, and tools that call the platforms (refreshes, imports, the connection check) are marked `openWorldHint`.
+
 **SDK 2.75.0** adds `platformPostId` to automation triggers.
 </Update>
 

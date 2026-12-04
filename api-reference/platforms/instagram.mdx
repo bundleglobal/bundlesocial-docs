@@ -285,6 +285,18 @@ For general analytics concepts (refresh rates, data retention, what "Returns 0" 
 | `shares` | Total shares | Reels only |
 | `saves` | Total saves | |
 
+#### Facebook views in raw post analytics
+
+`views` counts Instagram views only. For a Reel also shared to Facebook, the Instagram app shows Instagram and Facebook views together. When raw analytics are enabled for your organization, the raw post analytics (`GET /api/v1/analytics/post/raw`) add these entries to `raw.insights.data` if Meta returns them:
+
+| Metric | What it counts | When it is present |
+| :--- | :--- | :--- |
+| `crossposted_views` | Instagram + Facebook views (the number the Instagram app shows) | Reels shared to Facebook |
+| `facebook_views` | Views on Facebook only | Posts and Reels shared to Facebook |
+| `total_views` | Views across all surfaces, including ads and boosts | Accounts connected through Facebook Login only |
+
+A post that was never shared to Facebook has no `crossposted_views` or `facebook_views` entry. Stories don't get these entries.
+
 ### Raw Analytics - Demographics & Audience Data
 
 Instagram provides detailed demographic data via raw analytics. Here's what the raw payload looks like when enabled for your organization:
