@@ -6,6 +6,12 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-06">
+**TikTok trending music:** `GET /api/v1/misc/tiktok/cml/trending-list` takes `dateRange=90DAY` and a `countryCode` (15 markets, `US` by default), and returns `commercial_music_id`. Tracks with empty fields no longer fail the whole list: those fields come back as `null` or empty arrays. See [TikTok Music](/api-reference/platforms/tiktok-music).
+
+**SDK 2.76.0** adds `countryCode`, `90DAY` and `commercial_music_id`.
+</Update>
+
 <Update label="2026-12-04">
 **Comment automations on posts published outside bundle.social:** a `COMMENT_CREATED` trigger can now cover one such post with `platformPostId`, the platform's own ID of the post (Instagram media ID, TikTok video ID, or Facebook `{pageId}_{postId}`). Send it instead of `postId`. See [Building Flows](/api-reference/automations/building-flows).
 
