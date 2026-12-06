@@ -13,7 +13,7 @@ TikTok's Commercial Music Library (CML) gives you pre-cleared tracks for organic
 
 **`GET /api/v1/misc/tiktok/cml/trending-list`**
 
-Returns up to 100 trending tracks. Filter by genre and time window.
+Returns up to 100 trending tracks. Filter by genre, time window and country.
 
 ### Query Parameters
 
@@ -21,15 +21,17 @@ Returns up to 100 trending tracks. Filter by genre and time window.
 | :--- | :--- | :--- | :--- |
 | `teamId` | string | required | Your team ID |
 | `genre` | string | `"POP"` | Genre filter. See [supported genres](#supported-genres) below |
-| `dateRange` | string | `"7DAY"` | `1DAY`, `7DAY`, or `30DAY`. How far back to rank popularity |
+| `dateRange` | string | `"7DAY"` | `1DAY`, `7DAY`, `30DAY` or `90DAY`. How far back to rank popularity |
+| `countryCode` | string | `"US"` | Country to rank tracks in: `US`, `GB`, `CA`, `AU`, `DE`, `FR`, `IT`, `ES`, `NL`, `PL`, `SE`, `BR`, `MX`, `JP`, `KR` |
 
 ### Response Shape
 
-The response is a **flat array** of track objects.
+The response is a **flat array** of track objects. TikTok leaves some fields empty for some tracks, so `commercial_music_name`, `artist`, `thumbnail_url`, `preview_url`, `rank_position` and the clip durations can be `null`, and `genres` and `trending_history` can be empty arrays.
 
 ```json
 [
   {
+    "commercial_music_id": "7012345678901234567",
     "commercial_music_name": "Lo-Fi analog beat",
     "duration": 183,
     "thumbnail_url": "https://...",
@@ -55,7 +57,7 @@ The response is a **flat array** of track objects.
 ```
 
 <Important>
-**Use `song_clip_id`, not `commercial_music_id`.** We strip `commercial_music_id` from the response because it's not what you need for publishing. The ID you pass to the post API is `song_clip_id` from `full_duration_song_clip` or `trending_song_clip`. If you use the wrong one, TikTok will reject it.
+**Use `song_clip_id`, not `commercial_music_id`.** `commercial_music_id` identifies the track, but it's not what you need for publishing. The ID you pass to the post API is `song_clip_id` from `full_duration_song_clip` or `trending_song_clip`. If you use the wrong one, TikTok will reject it.
 </Important>
 
 ## Supported Genres
