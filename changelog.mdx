@@ -6,6 +6,14 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-07">
+**Instagram collaboration invites:** `GET /api/v1/misc/instagram/collab-invites` lists pending invites to be a collaborator on another account's post, reel or carousel, and `POST` on the same path accepts or declines one. Works for accounts connected through Facebook Login. See [Instagram](/api-reference/platforms/instagram).
+
+**TikTok post IDs:** published TikTok posts again get the TikTok video ID and a working permalink. For a few days some posts kept the temporary publish ID instead; those posts have been corrected.
+
+**SDK 2.77.0** adds the collaboration invite endpoints.
+</Update>
+
 <Update label="2026-12-06">
 **TikTok trending music:** `GET /api/v1/misc/tiktok/cml/trending-list` takes `dateRange=90DAY` and a `countryCode` (15 markets, `US` by default), and returns `commercial_music_id`. Tracks with empty fields no longer fail the whole list: those fields come back as `null` or empty arrays. See [TikTok Music](/api-reference/platforms/tiktok-music).
 
