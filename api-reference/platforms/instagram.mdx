@@ -136,6 +136,18 @@ Instagram audio search for Reels is documented separately: [Instagram Music Libr
 - Works for both connection methods (`FACEBOOK` and `INSTAGRAM`).
 - Only photo tags count: an @mention in a caption without a tag is not included, and private media is never returned. Instagram leaves out `mediaUrl` for some videos and `likeCount` when the owner hides likes.
 
+#### `GET /misc/instagram/collab-invites`
+- Purpose: pending invites from other accounts to be a collaborator on their post, reel or carousel.
+- Query: `teamId`, `limit` (1-100, default 25), `cursor` (`nextCursor` from the previous page).
+- Response: `{ items: [{ mediaId, ownerUsername, caption, mediaUrl }], nextCursor }`. `nextCursor` is `null` on the last page.
+- Works only for accounts connected via the `FACEBOOK` method. Accounts connected with the direct `INSTAGRAM` method get `400` and need to reconnect via `FACEBOOK`.
+- Instagram allows 300 calls per account per day. Stories can't have collaborators, so they never appear here.
+
+#### `POST /misc/instagram/collab-invites`
+- Purpose: accept or decline an invite from the list above. Body: `{ "teamId": "team_123", "mediaId": "18078920227752107", "accept": true }` (`accept: false` declines).
+- Response: `{ "success": true }`.
+- Same connection requirement as the list (`FACEBOOK` method only). Instagram allows 50 calls per account per day.
+
 #### `GET /misc/instagram/locations`
 - Purpose: search Facebook Pages with physical location data and return IDs for `data.INSTAGRAM.locationId`.
 - Query: `teamId`, `q` (search text), `limit` (1-25, default 10).
