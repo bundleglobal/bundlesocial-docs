@@ -304,8 +304,268 @@
   },
   "redirects": [
     {
-      "source": "/blog/:slug",
-      "destination": "https://bundle.social/blog/:slug",
+      "source": "/blog/api-automation-for-content-creators",
+      "destination": "https://bundle.social/blog/api-automation-for-content-creators",
+      "permanent": true
+    },
+    {
+      "source": "/blog/find-best-lenght-for-tiktok",
+      "destination": "https://bundle.social/blog/find-best-length-for-tiktok",
+      "permanent": true
+    },
+    {
+      "source": "/blog/grow-your-tiktok-audience",
+      "destination": "https://bundle.social/blog/grow-your-tiktok-audience",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-create-ai-brand-voice-xml",
+      "destination": "https://bundle.social/blog/how-to-create-ai-brand-voice-xml",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-get-more-facebook-followers",
+      "destination": "https://bundle.social/blog/how-to-get-more-facebook-followers",
+      "permanent": true
+    },
+    {
+      "source": "/blog/index",
+      "destination": "https://bundle.social/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/more-tips-for-growing-instagram",
+      "destination": "https://bundle.social/blog/more-tips-for-growing-instagram",
+      "permanent": true
+    },
+    {
+      "source": "/blog/most-popular-social-media",
+      "destination": "https://bundle.social/blog/most-popular-social-media",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-architecture-guide",
+      "destination": "https://bundle.social/blog/social-media-api-architecture-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-ruby-guide",
+      "destination": "https://bundle.social/blog/social-media-api-ruby-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-content-calendar-2026",
+      "destination": "https://bundle.social/blog/social-media-content-calendar-2026",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-holiday-calendar-2026",
+      "destination": "https://bundle.social/blog/social-media-holiday-calendar-2026",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-trends-2026",
+      "destination": "https://bundle.social/blog/social-media-trends-2026",
+      "permanent": true
+    },
+    {
+      "source": "/blog/tiktok-api-integration-cost",
+      "destination": "https://bundle.social/blog/tiktok-api-integration-cost",
+      "permanent": true
+    },
+    {
+      "source": "/blog/white-label-social-media-posting",
+      "destination": "https://bundle.social/blog/white-label-social-media-posting",
+      "permanent": true
+    },
+    {
+      "source": "/blog/youtube-shorts-api-secrets",
+      "destination": "https://bundle.social/blog/youtube-shorts-api-secrets",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "https://bundle.social/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/agency-automation-case-study",
+      "destination": "https://bundle.social/blog/agency-automation-case-study",
+      "permanent": true
+    },
+    {
+      "source": "/blog/automate-social-media-n8n",
+      "destination": "https://bundle.social/blog/automate-social-media-n8n",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ayrshare-alternative",
+      "destination": "https://bundle.social/blog/ayrshare-alternative",
+      "permanent": true
+    },
+    {
+      "source": "/blog/best-times-to-post-on-instagram",
+      "destination": "https://bundle.social/blog/best-times-to-post-on-instagram",
+      "permanent": true
+    },
+    {
+      "source": "/blog/best-times-to-post-on-linkedin",
+      "destination": "https://bundle.social/blog/best-times-to-post-on-linkedin",
+      "permanent": true
+    },
+    {
+      "source": "/blog/best-times-to-post-on-tiktok",
+      "destination": "https://bundle.social/blog/best-times-to-post-on-tiktok",
+      "permanent": true
+    },
+    {
+      "source": "/blog/getlate-alternative",
+      "destination": "https://bundle.social/zernio-alternative",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-schedule-posts-multiple-platforms",
+      "destination": "https://bundle.social/blog/how-to-schedule-posts-multiple-platforms",
+      "permanent": true
+    },
+    {
+      "source": "/blog/instagram-api-upload-video",
+      "destination": "https://bundle.social/blog/instagram-api-upload-video",
+      "permanent": true
+    },
+    {
+      "source": "/blog/instagram-business-vs-creator-account",
+      "destination": "https://bundle.social/blog/instagram-business-vs-creator-account",
+      "permanent": true
+    },
+    {
+      "source": "/blog/instagram-character-limits-guide",
+      "destination": "https://bundle.social/blog/instagram-character-limits-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/links-in-first-comment",
+      "destination": "https://bundle.social/blog/links-in-first-comment",
+      "permanent": true
+    },
+    {
+      "source": "/blog/manage-multiple-social-accounts",
+      "destination": "https://bundle.social/blog/manage-multiple-social-accounts",
+      "permanent": true
+    },
+    {
+      "source": "/blog/marketing-in-the-future",
+      "destination": "https://bundle.social/blog/marketing-in-the-future",
+      "permanent": true
+    },
+    {
+      "source": "/blog/multi-tenant-social-media-api-architecture",
+      "destination": "https://bundle.social/blog/multi-tenant-social-media-api-architecture",
+      "permanent": true
+    },
+    {
+      "source": "/blog/product-design-by-zalando",
+      "destination": "https://bundle.social/blog/product-design-by-zalando",
+      "permanent": true
+    },
+    {
+      "source": "/blog/real-cost-of-cloud",
+      "destination": "https://bundle.social/blog/real-cost-of-cloud",
+      "permanent": true
+    },
+    {
+      "source": "/blog/repurpose-content-across-platforms",
+      "destination": "https://bundle.social/blog/repurpose-content-across-platforms",
+      "permanent": true
+    },
+    {
+      "source": "/blog/schedule-youtube-shorts-guide",
+      "destination": "https://bundle.social/blog/schedule-youtube-shorts-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/seo-and-ads-managment",
+      "destination": "https://bundle.social/blog/seo-and-ads-management",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-analytics-api-guide",
+      "destination": "https://bundle.social/blog/social-media-analytics-api-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-analytics-for-beginners",
+      "destination": "https://bundle.social/blog/social-media-analytics-for-beginners",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-guide",
+      "destination": "https://bundle.social/blog/social-media-api-integration-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-integration-guide",
+      "destination": "https://bundle.social/blog/social-media-api-integration-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-mistakes",
+      "destination": "https://bundle.social/blog/social-media-api-mistakes",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-php-guide",
+      "destination": "https://bundle.social/blog/social-media-api-php-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-python-guide",
+      "destination": "https://bundle.social/blog/social-media-api-python-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-startups-build-vs-buy",
+      "destination": "https://bundle.social/blog/social-media-api-startups-build-vs-buy",
+      "permanent": true
+    },
+    {
+      "source": "/blog/social-media-api-use-cases",
+      "destination": "https://bundle.social/blog/social-media-api-use-cases",
+      "permanent": true
+    },
+    {
+      "source": "/blog/tiktok-api-upload-video",
+      "destination": "https://bundle.social/blog/tiktok-api-upload-video",
+      "permanent": true
+    },
+    {
+      "source": "/blog/tiktok-api-vs-instagram-api-vs-youtube-api",
+      "destination": "https://bundle.social/blog/tiktok-api-vs-instagram-api-vs-youtube-api",
+      "permanent": true
+    },
+    {
+      "source": "/blog/twitter-character-counter-guide",
+      "destination": "https://bundle.social/blog/twitter-character-counter-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/understanding-social-media-analytics-apis",
+      "destination": "https://bundle.social/blog/understanding-social-media-analytics-apis",
+      "permanent": true
+    },
+    {
+      "source": "/blog/upload-post-alternative",
+      "destination": "https://bundle.social/blog/upload-post-alternative",
+      "permanent": true
+    },
+    {
+      "source": "/blog/youtube-api-upload-guide",
+      "destination": "https://bundle.social/blog/youtube-api-upload-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/youtube-shorts-multiple-channels",
+      "destination": "https://bundle.social/blog/youtube-shorts-multiple-channels",
       "permanent": true
     }
   ]
