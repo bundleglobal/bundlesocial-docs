@@ -55,6 +55,27 @@ Send `data.LINKEDIN.poll` to publish a LinkedIn poll. The post `text` is shown a
 - LinkedIn doesn't let you edit a poll after it's published.
 - Poll results (votes per option) aren't available in analytics.
 
+### Alt Text
+
+Send `data.LINKEDIN.mediaItems` to give each image its own alt text, read out by screen readers. Each item names an upload from `uploadIds`.
+
+```json
+{
+  "LINKEDIN": {
+    "text": "Our new office",
+    "uploadIds": ["upl_img_1", "upl_img_2"],
+    "mediaItems": [
+      { "uploadId": "upl_img_1", "altText": "Reception desk with the company logo" },
+      { "uploadId": "upl_img_2", "altText": "Team kitchen with a long wooden table" }
+    ]
+  }
+}
+```
+
+- Works on single-image and multi-image posts. LinkedIn takes alt text for images only: alt text on a video or document upload is rejected with `400`.
+- `altText` is up to 4,086 characters. Every `uploadId` must be in `uploadIds`, once.
+- An image without alt text is posted without it.
+
 ### The URN Nightmare
 LinkedIn uses "URNs" (Uniform Resource Names) to identify everything.
 *   Organization: `urn:li:organization:12345`
@@ -76,6 +97,7 @@ See [Platform Limits](/api-reference/limits#linkedin) for the full breakdown.
 | :--- | :--- |
 | `text` | Max 3,000 characters |
 | `mediaTitle` | Max 200 characters |
+| `mediaItems[].altText` | Max 4,086 characters, images only |
 
 ---
 

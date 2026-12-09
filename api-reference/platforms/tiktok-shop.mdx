@@ -1,0 +1,89 @@
+---
+title: TikTok Shop (Shoppable Videos)
+description: "Publish TikTok videos with a TikTok Shop product linked: link a Shop creator, list products, post a shoppable video."
+icon: bag-shopping
+keywords: ["tiktok shop api", "tiktok shoppable video", "tiktok shop affiliate api", "tiktok product link", "tiktok shop creator"]
+"og:title": "TikTok Shop API - Shoppable Videos with a Linked Product"
+"og:description": "Link a TikTok Shop creator, pick a product and publish a shoppable TikTok video through the bundle.social API."
+---
+
+A TikTok video can carry a TikTok Shop product link. Viewers tap the product anchor on the video and buy it in TikTok Shop. bundle.social publishes these videos through the TikTok Shop API instead of regular content posting.
+
+<Note>
+TikTok Shop's affiliate API serves creators in the US and Southeast Asia. It is not available in the UK or the EU.
+</Note>
+
+## 1. Link a TikTok Shop creator
+
+TikTok Shop has its own authorization, separate from the TikTok account connection. The team needs a connected TikTok account first; the Shop creator must be that same TikTok account.
+
+**Endpoint:** `POST /api/v1/misc/tiktok/shop/connect`
+
+```json
+{ "teamId": "team_123", "redirectUrl": "https://app.example.com/settings/social" }
+```
+
+The response has a `url`. Open it for the user: they sign in with the team's TikTok account and approve access. TikTok then sends them to `redirectUrl` with:
+
+- `success=tiktok-shop-callback` when the link worked,
+- `error=tiktok-shop-different-account` when another TikTok account signed in,
+- `error=tiktok-shop-not-enough-permissions` when a permission was unticked,
+- `error=tiktok-shop-callback` for anything else.
+
+The authorization URL is valid for 30 minutes.
+
+**Check the link:** `GET /api/v1/misc/tiktok/shop?teamId=team_123` returns `{ "connected": true, "username": "creator", "region": "US" }`, or `{ "connected": false }` when nothing is linked or the authorization expired.
+
+**Unlink:** `DELETE /api/v1/misc/tiktok/shop` with `{ "teamId": "team_123" }`. The TikTok account stays connected; scheduled shoppable videos fail until Shop is linked again.
+
+With a [portal link](/api-reference/connect-social-accounts), pass `tiktokShop: true` and the hosted portal offers to link TikTok Shop once TikTok is connected.
+
+## 2. Pick a product
+
+**Endpoint:** `GET /api/v1/misc/tiktok/shop/products?teamId=team_123`
+
+```json
+{
+  "items": [
+    { "id": "1729384756102938475", "title": "Ceramic mug 350ml", "imageUrl": "https://...", "shopName": "Mug Co" }
+  ],
+  "nextCursor": "eyJwYWdlIjoyfQ"
+}
+```
+
+- A seller's official or marketing account lists its own shop's products; an affiliate creator lists their showcase.
+- Only products that can be linked right now are listed (in stock, approved, visible), so a page can be empty while `nextCursor` is set. Pass `nextCursor` as `cursor` for the next page. Up to 20 products per page.
+
+## 3. Publish the shoppable video
+
+Add `shopProduct` to a TikTok `VIDEO` post:
+
+```json
+{
+  "TIKTOK": {
+    "type": "VIDEO",
+    "text": "Our best-selling mug is back",
+    "uploadIds": ["upl_vid_1"],
+    "privacy": "PUBLIC_TO_EVERYONE",
+    "shopProduct": { "id": "1729384756102938475", "anchorTitle": "Ceramic mug 350ml" }
+  }
+}
+```
+
+| Field | Rule |
+| :--- | :--- |
+| `shopProduct.id` | The numeric product ID from the product list. |
+| `shopProduct.anchorTitle` | Text of the product anchor on the video, under 30 characters, letters, numbers and spaces only. TikTok Shop rejects punctuation and emoji, so a product title often needs shortening. |
+
+- Only `text`, `thumbnailOffset` (whole milliseconds) and `isAiGenerated` apply. The video is always public; `thumbnail`, `musicSoundInfo`, `locationId`, `isBrandContent`, `isOrganicBrandContent`, `disableComments`, `disableDuet`, `disableStitch` and `autoAddMusic` are rejected with `400`, and so is `uploadToDraft`.
+- The video must be at most 500 MB, between 9:16 and 16:9.
+- TikTok Shop prechecks the video before posting. When the precheck finds a policy violation, the post fails with `TTS:PRECHECK_FAILED` and the reasons. If the precheck can't start or has no result after about 90 seconds, the video is posted and TikTok Shop's own review decides.
+- The post goes through `PROCESSING` like any TikTok video and ends `POSTED` with the video ID and permalink once TikTok Shop confirms it.
+
+## Errors
+
+| Error | Meaning |
+| :--- | :--- |
+| `400` with `type: TIKTOK_SHOP_RECONNECT_REQUIRED` | No TikTok Shop creator is linked, or its authorization expired or was revoked. Link it again. |
+| `400` `TTS:105005` | A permission is missing. Link TikTok Shop again and approve every permission. |
+| `TTS:<code>` in `errorsVerbose` | TikTok Shop's own error code for a failed publish. |

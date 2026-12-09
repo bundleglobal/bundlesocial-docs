@@ -386,7 +386,7 @@ When `social-account.updated` arrives with a `deleteOn`, show a "hey, reconnect 
 1. **Respond fast.** Return a `200` within 15 seconds. Do heavy processing asynchronously. If you take too long, we'll count it as a failure.
 2. **Be idempotent.** We might deliver the same event twice in rare cases (retries, race conditions). Deduplicate with the event `type`, `data.id`, `data.status`, and relevant timestamps.
 3. **Verify signatures.** Always. No exceptions. Even in development. See the [SDK](/api-reference/sdk) for built-in signature verification, or check the [Swagger](/api-reference/openapi) for the raw details.
-4. **Use HTTPS.** We only send webhooks to HTTPS URLs. Sorry, `http://localhost` works via ngrok though.
+4. **Use HTTPS on a public host.** We only send webhooks to HTTPS URLs that resolve to a public address, and we don't follow redirects. URLs on private or internal networks are refused when you save them and at every delivery. Sorry, `http://localhost` works via ngrok though.
 5. **Monitor your failures.** If your endpoint has been failing for days with no successful deliveries, fix it before the 7-day auto-disable kicks in. You'll get an email + dashboard notification when it does, but catching it sooner is better.
 
 ---
