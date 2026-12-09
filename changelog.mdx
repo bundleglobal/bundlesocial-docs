@@ -7,6 +7,8 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
 <Update label="2026-12-09">
+**Facebook Page posts with up to 20 photos:** Page posts now take 20 files instead of 10, the same as Instagram carousels. Reels and Stories still take one. See [Facebook](/api-reference/platforms/facebook).
+
 **TikTok Shop shoppable videos (coming soon):** the API is ready, but TikTok Shop is not enabled yet while TikTok reviews our app; until then its endpoints answer `503`. Once live, add `data.TIKTOK.shopProduct` to a TikTok video to publish it with a TikTok Shop product linked. Link a Shop creator with `POST /api/v1/misc/tiktok/shop/connect`, pick a product from `GET /api/v1/misc/tiktok/shop/products`, then post. Available for US and Southeast Asia creators. See [TikTok Shop](/api-reference/platforms/tiktok-shop).
 
 **Instagram carousels of up to 20 items:** feed carousels now take 20 images and videos instead of 10, as Instagram allows. See [Instagram](/api-reference/platforms/instagram).
