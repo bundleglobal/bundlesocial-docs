@@ -2,10 +2,10 @@
 title: MCP Server
 description: Drive bundle.social from Claude, ChatGPT, Cursor and other Model Context Protocol clients.
 icon: plug
-keywords: ["mcp server social media", "model context protocol social media", "bundle.social mcp", "claude social media", "cursor social media mcp"]
+keywords: ["mcp server social media", "model context protocol social media", "bundle.social mcp", "claude social media", "chatgpt social media mcp", "cursor social media mcp", "openclaw mcp", "hermes agent mcp", "opencode mcp", "grok mcp", "windsurf mcp", "perplexity mcp"]
 ---
 
-`bundlesocial-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the bundle.social operations as MCP tools - so Claude, ChatGPT, Claude Code, Cursor, Codex, VS Code, Gemini CLI and any other MCP client can post, schedule, import, analyze content and manage connected accounts across 14+ platforms.
+`bundlesocial-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the bundle.social operations as MCP tools - so Claude, ChatGPT, Claude Code, Cursor, Codex, VS Code, Gemini CLI, OpenCode, Windsurf, Grok, Perplexity, OpenClaw, Hermes Agent and any other MCP client can post, schedule, import, analyze content and manage connected accounts across 14+ platforms.
 
 Use it as a **hosted server** at `https://mcp.bundle.social` (nothing to install: paste the URL and sign in with your bundle.social account, or send an API key) or run it as a **local stdio server** (`npx bundlesocial-mcp`). Both expose the same tools; the local server can also read files from your disk.
 
@@ -113,16 +113,16 @@ Every connected app is listed in [Connected apps](https://bundle.social/dashboar
     - URL: `https://mcp.bundle.social`
     - Leave the advanced settings empty.
 
-    Click **Add**, then **Connect**. The connector works in Claude Desktop, on claude.ai and in the mobile apps.
+    Click **Add**, then **Connect**. The connector works on claude.ai, in Claude Desktop, in Cowork and in the mobile apps. On Team and Enterprise, an Owner adds it under **Organization settings → Connectors**, then each member clicks **Connect**.
   </Tab>
   <Tab title="ChatGPT">
-    In **Settings → Apps & Connectors**, turn on **Developer mode** under **Advanced settings**, then create an app:
+    In ChatGPT on the web, open **Plugins**, click **+**, then **Add custom MCP server**:
 
     - Name: `bundle.social`
     - MCP server URL: `https://mcp.bundle.social`
     - Authentication: **OAuth**
 
-    Confirm the warning, click **Create**, then **Connect**. Right after connecting, ChatGPT may need a second message before it lists the tools.
+    Accept the warning, create the plugin, install it and sign in to bundle.social. In a chat, type `@bundle.social` to use it. Right after connecting, ChatGPT may need a second message before it lists the tools. ChatGPT doesn't accept API keys for custom servers.
   </Tab>
   <Tab title="Claude Code">
     ```bash
@@ -150,6 +150,73 @@ Every connected app is listed in [Connected apps](https://bundle.social/dashboar
     Then sign in:
     ```bash
     codex mcp login bundlesocial
+    ```
+  </Tab>
+  <Tab title="OpenCode">
+    `opencode.json` (project) or `~/.config/opencode/opencode.json`:
+    ```json
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "mcp": {
+        "servers": {
+          "bundlesocial": { "type": "remote", "url": "https://mcp.bundle.social" }
+        }
+      }
+    }
+    ```
+    Then sign in:
+    ```bash
+    opencode mcp auth bundlesocial
+    ```
+  </Tab>
+  <Tab title="Windsurf">
+    Windsurf is now Devin Desktop. Add the server to `~/.config/devin/mcp_config.json` (Windows: `%AppData%/devin/mcp_config.json`):
+    ```json
+    {
+      "mcpServers": {
+        "bundlesocial": { "serverUrl": "https://mcp.bundle.social" }
+      }
+    }
+    ```
+    Refresh the MCP servers in Cascade and sign in to bundle.social.
+  </Tab>
+  <Tab title="Grok">
+    On grok.com, open **Connectors**, click **New Connector**, choose **Custom**, enter `https://mcp.bundle.social` and sign in to bundle.social. On Business and Enterprise plans an admin adds the connector first.
+  </Tab>
+  <Tab title="Perplexity">
+    Open **Plugins → Add custom → Add MCP connector**, choose **Remote** and enter `https://mcp.bundle.social`. Under **Advanced**, set Auth to **OAuth** and Transport to **Streamable HTTP**, save, and sign in to bundle.social. In an Enterprise organization, an admin can add it for everyone under **Organization settings → Connectors**.
+  </Tab>
+  <Tab title="OpenClaw">
+    `~/.openclaw/openclaw.json`:
+    ```json5
+    {
+      mcp: {
+        servers: {
+          bundlesocial: {
+            url: "https://mcp.bundle.social",
+            transport: "streamable-http",
+            auth: "oauth",
+          },
+        },
+      },
+    }
+    ```
+    Then sign in and check the tools:
+    ```bash
+    openclaw mcp login bundlesocial
+    openclaw mcp probe
+    ```
+  </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add bundlesocial --url https://mcp.bundle.social --auth oauth
+    ```
+    Or in `~/.hermes/config.yaml`:
+    ```yaml
+    mcp_servers:
+      bundlesocial:
+        url: "https://mcp.bundle.social"
+        auth: oauth
     ```
   </Tab>
   <Tab title="Other clients">
@@ -215,8 +282,62 @@ Use an API key for scripts, scheduled agents and anything that runs without you,
     ```
     In `settings.json`, use `httpUrl` (not `url`, which is the older SSE transport) and `headers`.
   </Tab>
+  <Tab title="OpenCode">
+    For CI, turn off OAuth and read the key from the environment:
+    ```json
+    {
+      "mcp": {
+        "servers": {
+          "bundlesocial": {
+            "type": "remote",
+            "url": "https://mcp.bundle.social",
+            "oauth": false,
+            "headers": { "Authorization": "Bearer {env:BUNDLESOCIAL_API_KEY}" }
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="OpenClaw">
+    In `~/.openclaw/openclaw.json`, leave out `auth` and send the key as a header (OpenClaw ignores the header while `auth` is `"oauth"`):
+    ```json5
+    {
+      mcp: {
+        servers: {
+          bundlesocial: {
+            url: "https://mcp.bundle.social",
+            transport: "streamable-http",
+            headers: { Authorization: "Bearer YOUR_API_KEY" },
+          },
+        },
+      },
+    }
+    ```
+  </Tab>
+  <Tab title="Hermes Agent">
+    In `~/.hermes/config.yaml`:
+    ```yaml
+    mcp_servers:
+      bundlesocial:
+        url: "https://mcp.bundle.social"
+        headers:
+          Authorization: "Bearer YOUR_API_KEY"
+    ```
+  </Tab>
+  <Tab title="xAI API">
+    Add bundle.social as a remote MCP tool in a Responses API request (`POST https://api.x.ai/v1/responses`):
+    ```json
+    {
+      "type": "mcp",
+      "server_label": "bundlesocial",
+      "server_url": "https://mcp.bundle.social",
+      "headers": { "x-api-key": "YOUR_API_KEY" }
+    }
+    ```
+  </Tab>
   <Tab title="Other clients">
-    Send the key as `Authorization: Bearer YOUR_API_KEY` (or `x-api-key: YOUR_API_KEY`). Agents built on the Claude, OpenAI or xAI APIs take the same URL and key in their remote MCP tool settings.
+    Send the key as `Authorization: Bearer YOUR_API_KEY` (or `x-api-key: YOUR_API_KEY`). Agents built on the Claude or OpenAI APIs take the same URL and key in their remote MCP tool settings.
   </Tab>
 </Tabs>
 
