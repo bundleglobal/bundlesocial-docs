@@ -116,7 +116,8 @@
                 "icon": "tiktok",
                 "pages": [
                   "api-reference/platforms/tiktok",
-                  "api-reference/platforms/tiktok-music"
+                  "api-reference/platforms/tiktok-music",
+                  "api-reference/platforms/tiktok-shop"
                 ]
               },
               "api-reference/platforms/youtube",

@@ -6,6 +6,24 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-09">
+**TikTok Shop shoppable videos:** add `data.TIKTOK.shopProduct` to a TikTok video to publish it with a TikTok Shop product linked. Link a Shop creator with `POST /api/v1/misc/tiktok/shop/connect`, pick a product from `GET /api/v1/misc/tiktok/shop/products`, then post. Available for US and Southeast Asia creators. See [TikTok Shop](/api-reference/platforms/tiktok-shop).
+
+**Instagram carousels of up to 20 items:** feed carousels now take 20 images and videos instead of 10, as Instagram allows. See [Instagram](/api-reference/platforms/instagram).
+
+**LinkedIn alt text:** `data.LINKEDIN.mediaItems` sets alt text per image, on single-image and multi-image posts. Images without alt text are no longer posted with a placeholder. See [LinkedIn](/api-reference/platforms/linkedin#alt-text).
+
+**Delete a Snapchat Spotlight or Saved Story:** `DELETE /api/v1/misc/snapchat/post` deletes a published Spotlight or Saved Story from the Public Profile. Stories can't be deleted, Snapchat has no API for it. See [Snapchat](/api-reference/platforms/snapchat#deleting-a-published-post).
+
+**Webhooks on public hosts only:** webhook URLs must be HTTPS and resolve to a public address, and redirects are not followed. URLs on private or internal networks are refused when saved and at delivery. See [Webhooks](/api-reference/webhooks).
+
+**CSV import limits:** a CSV file can have up to 10 MB and 10,000 rows, and one import runs at a time per organization (a second upload gets `409`). See [Bulk Post from CSV](/api-reference/bulk-posts-csv).
+
+**Comment automations:** a commenter gets at most 6 automated replies per hour on every platform, so one person can't spend the account's monthly automation quota. Taps on quick replies and buttons are capped at 30 per hour per conversation.
+
+**SDK 2.78.0** adds TikTok Shop, Snapchat post delete and `mediaItems` for LinkedIn.
+</Update>
+
 <Update label="2026-12-07">
 **Instagram collaboration invites:** `GET /api/v1/misc/instagram/collab-invites` lists pending invites to be a collaborator on another account's post, reel or carousel, and `POST` on the same path accepts or declines one. Works for accounts connected through Facebook Login. See [Instagram](/api-reference/platforms/instagram).
 

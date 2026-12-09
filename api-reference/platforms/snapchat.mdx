@@ -138,6 +138,17 @@ The post response stores Snapchat progress in `externalData.SNAPCHAT`, including
 - `MEDIA_PROCESSING`
 - `PUBLISHED`
 
+## Deleting a Published Post
+
+**Endpoint:** `DELETE /api/v1/misc/snapchat/post`
+
+Permanently deletes a Spotlight or Saved Story published through bundle.social from the Public Profile. Body: `{ "teamId": "team_123", "postId": "post_123" }`.
+
+- A deleted Spotlight is no longer distributed on Spotlight. If it was part of a multi-snap post, Snapchat deletes the whole post. Deletion can't be undone.
+- Stories can't be deleted: Snapchat has no API for it, and they expire on their own. The endpoint answers `400` for a Story.
+- Posts where Snapchat returned no content ID at publish time can't be deleted through the API (`400`).
+- This deletes the post on Snapchat only. Delete it in bundle.social with `DELETE /api/v1/post/{id}`.
+
 ## Analytics
 
 ### Profile Analytics
