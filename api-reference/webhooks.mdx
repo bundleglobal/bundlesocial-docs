@@ -38,6 +38,8 @@ Webhooks are how you know if a post actually went live or failed permanently. In
 | `team.created` | A new team was created |
 | `team.updated` | Team details changed (name, avatar, social accounts added/removed) |
 | `team.deleted` | A team was deleted |
+| `post-quota.low` | Your organization has used 80% of its monthly post limit. See [Post Quota](#post-quota-payload). |
+| `post-quota.exhausted` | Your organization has used its whole monthly post limit, so new posts are rejected until the month resets. See [Post Quota](#post-quota-payload). |
 | `mention.received` | Someone mentioned your Facebook Page in a post or comment. **Opt-in:** sent only to webhooks that list it in `events`. See [Page Mentions](#page-mentions-payload). |
 
 <Note>
@@ -182,6 +184,27 @@ It's sent once per post. `externallyDeletedAt` never changes after that, and the
 - Meta sends only ids and the text, so the post itself is not included. Fetch it from the Graph API if you need more.
 - Nothing is stored on our side: the mention reaches you only through this webhook.
 - Available for Facebook Pages in organizations with access to Meta inbox and automations (the same access comment automations need). Instagram mentions are not covered.
+
+### Post Quota Payload
+
+`post-quota.low` fires when a new post brings the organization to 80% of its monthly post limit, and `post-quota.exhausted` when it reaches 100%. Drafts don't count, and a draft counts once it is scheduled.
+
+```json
+{
+  "type": "post-quota.low",
+  "data": {
+    "organizationId": "org_123",
+    "used": 80,
+    "limit": 100,
+    "remaining": 20,
+    "resetsAt": "2027-01-01T00:00:00.000Z"
+  }
+}
+```
+
+- Each event is sent at most once per month. If the limit changes during the month, for example after a plan upgrade, the events are sent again when the new limit is reached.
+- `used` includes the post that crossed the threshold. The month runs in UTC, and `resetsAt` is when the count starts again from zero.
+- `GET /api/v1/organization/usage/posts` returns the same `used`, `limit` and `remaining` at any time.
 
 ### Comment Events Payload
 
