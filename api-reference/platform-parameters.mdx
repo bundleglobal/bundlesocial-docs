@@ -125,7 +125,7 @@ Mentions: discover URNs with `integrations:trigger linkedin:mentions --data '{"q
 | `mediaTitle` | string | Video title - `type: POST` with a video only (not REEL/STORY). |
 | `thumbnail` | string (URL) | Video cover image. |
 | `nativeScheduleTime` | string (ISO 8601, local) | Schedule directly in Meta's scheduler instead of publishing now; max 30 days ahead. |
-| `isAiGenerated` | boolean | Facebook's AI disclosure - `type: REEL` only. |
+| `isAiGenerated` | boolean | Facebook's AI disclosure - `type: REEL` only. Other posts get the label after publishing, see [Facebook](/api-reference/platforms/facebook#ai-label-on-published-posts). |
 
 ```json
 { "FACEBOOK": { "type": "POST", "text": "Look at this", "link": "https://bundle.social" } }

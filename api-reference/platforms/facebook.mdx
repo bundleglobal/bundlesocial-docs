@@ -70,7 +70,7 @@ See [Platform Limits](/api-reference/limits#facebook) for the full breakdown of 
 | `thumbnail` | `string` | URL to an uploaded thumbnail image. |
 | `mediaTitle` | `string` | Video title for `POST` video uploads. Max 255 characters; titles over 255 UTF-8 bytes are cut to 255 bytes on a character boundary. |
 | `nativeScheduleTime` | `date` | Schedule inside Meta instead of immediately publishing through bundle.social. Max 30 days ahead. |
-| `isAiGenerated` | `boolean` | Set to `true` if the video was created or edited with AI; adds Facebook's AI disclosure. Only for `type: "REEL"`, ignored for other types. |
+| `isAiGenerated` | `boolean` | Set to `true` if the video was created or edited with AI; adds Facebook's AI disclosure. Only for `type: "REEL"`, ignored for other types. For photo, video and text posts, add the label after publishing (see [AI Label on Published Posts](#ai-label-on-published-posts)). |
 
 ```json
 {
@@ -95,6 +95,24 @@ See [Platform Limits](/api-reference/limits#facebook) for the full breakdown of 
   }
 }
 ```
+
+---
+
+## AI Label on Published Posts
+
+Facebook takes the AI-generated label ("AI info") on a Page post only as an edit after the post is published; it can't be set when publishing. Use `PATCH /api/v1/misc/facebook/post` with `isAiGenerated` on a post published through bundle.social:
+
+```json
+{
+  "teamId": "team_123",
+  "postId": "post_123",
+  "isAiGenerated": true
+}
+```
+
+- `true` adds the label, `false` removes it, and leaving it out keeps the label as it is.
+- Works for photo, video and text posts and for Reels. You can send it alone or together with `description` to change the text in the same call.
+- Facebook doesn't return the label when reading a post, so check it on the post in Facebook.
 
 ---
 

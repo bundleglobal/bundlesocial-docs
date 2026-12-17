@@ -44,6 +44,10 @@ Webhooks are how you know if a post actually went live or failed permanently. In
 `team.updated` also fires when a social account is added to or removed from a team - so you don't need to listen to social account events separately if you're already tracking teams.
 </Note>
 
+<Tip>
+Every payload is also in our [OpenAPI document](/api-reference/openapi): `WebhookEvent` is the union of all events, and each event has its own schema (for example `WebhookEventPostPublished`). Generate types for your webhook handler from it.
+</Tip>
+
 ---
 
 ## Payload Structure
