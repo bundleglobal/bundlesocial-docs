@@ -6,6 +6,42 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-17">
+**AI label on published Facebook posts:** `PATCH /api/v1/misc/facebook/post` takes `isAiGenerated`. `true` adds Facebook's AI-generated label to a published photo, video or text post (or a Reel), `false` removes it. Facebook only accepts the label as an edit after publishing. See [Facebook](/api-reference/platforms/facebook#ai-label-on-published-posts).
+
+**Longer TikTok replies in automations:** `SEND_PUBLIC_COMMENT_REPLY` on TikTok now takes up to 1,200 characters instead of 150, since TikTok raised its limit. See [Building Flows](/api-reference/automations/building-flows#messages-in-automations).
+
+**Payments & invoices:** [Billing](https://bundle.social/dashboard/organization/billing) shows one row per payment with its VAT invoice, receipt, proforma and corrections, and you can download each as a PDF.
+
+**Auto-recharge for X credits:** the organization owner can turn on auto-recharge in Billing → Credits: pick a balance threshold, a top-up amount and a monthly limit, and your saved card is charged when credits run low. Manual top-ups with a card that needs 3-D Secure now open your bank's check instead of failing.
+
+**Plan checkout links expire after 1 hour.** Opening a new one closes the older ones, so a plan can't be paid twice.
+
+**Meta Graph API v27:** Facebook and Instagram (Facebook Login) now run on Meta's Graph API v27. Nothing changes in our API.
+
+**SDK 2.79.0** adds `isAiGenerated` on the Facebook post edit, the `post-quota.*` webhook events and types for every webhook payload.
+</Update>
+
+<Update label="2026-12-15">
+**Inbox replies up to 7 days later:** in the bundle.social inbox, you can answer an Instagram or Facebook conversation up to 7 days after the person's last message (Meta's Human Agent window). The API and automations keep Meta's 24-hour window.
+</Update>
+
+<Update label="2026-12-12">
+**Post quota webhooks:** `post-quota.low` fires when your organization has used 80% of its monthly post limit, and `post-quota.exhausted` when it has used all of it. Webhooks without an event filter get them too. See [Webhooks](/api-reference/webhooks#post-quota-payload).
+
+**Webhook payloads in the OpenAPI document:** every webhook body has its own schema (`WebhookEvent*`), and `WebhookEvent` is the union of all of them, so you can generate types for your handler. See [Webhooks](/api-reference/webhooks).
+
+**Refer a friend:** organizations on a paid plan get a referral link on the [Referrals](https://bundle.social/dashboard/organization/referrals) page. A friend who signs up with it gets 15% off their first payment. Once they have paid and we have reviewed the referral, you get 15% of their first payment off an upcoming invoice. One credit per new customer.
+
+**Longer TikTok videos:** a TikTok video can be as long as the account allows (`maxVideoPostDurationSec`, up to 60 minutes), not a flat 10 minutes. See [TikTok](/api-reference/platforms/tiktok).
+
+**Google Business links with long numbers:** the "no phone numbers in text" check no longer matches numbers inside links, such as Google Maps contributor links. Phone numbers outside links are still refused.
+</Update>
+
+<Update label="2026-12-10">
+**MCP:** tool results show a bundle.social user (for example a team's `createdBy`) as `id`, `firstName` and `lastName` only. Email addresses are no longer returned.
+</Update>
+
 <Update label="2026-12-09">
 **Facebook Page posts with up to 20 photos:** Page posts now take 20 files instead of 10, the same as Instagram carousels. Reels and Stories still take one. See [Facebook](/api-reference/platforms/facebook).
 
