@@ -106,20 +106,19 @@ Find a location with `GET /api/v1/misc/threads/locations?teamId=team_123&q=Warsa
 
 `DELETE /api/v1/misc/threads/post` with `{ "teamId": "team_123", "postId": "post_123" }` deletes a post published through bundle.social from Threads. `DELETE /api/v1/misc/threads/comment` does the same for a reply.
 
-- Needs Meta's `threads_delete` permission, also still in Meta's review. Until then these endpoints return `403`.
 - Threads allows 100 deletes per account per day.
 - This deletes the post on Threads only. Delete it in bundle.social with `DELETE /api/v1/post/{id}`.
 
 ## Labs: Search, Mentions, Profiles and Trends
 
-Available to selected organizations while Meta reviews the permissions; other organizations get `403`.
+Search, mentions and profile lookup are available to every organization. Trending topics are available to selected organizations while Meta reviews the permission; other organizations get `403`.
 
 | Endpoint | What it does |
 | :--- | :--- |
 | `GET /api/v1/comment/discover/threads` | Public posts by keyword or topic tag, to reply to. |
 | `GET /api/v1/comment/discover/threads/mentions` | Posts that mention the account. |
 | `GET /api/v1/misc/threads/profile` | A public profile and its 7-day engagement, by exact username (profiles with at least 100 followers, 1,000 lookups per account per 24 hours). |
-| `GET /api/v1/misc/threads/trending` | Trending topics (US and JP). |
+| `GET /api/v1/misc/threads/trending` | Trending topics (US and JP). Selected organizations only. |
 
 Reply to a found post with `POST /api/v1/comment` and its `discoveredPostId`, within 7 days of the search.
 

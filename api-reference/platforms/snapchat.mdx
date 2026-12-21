@@ -138,6 +138,16 @@ The post response stores Snapchat progress in `externalData.SNAPCHAT`, including
 - `MEDIA_PROCESSING`
 - `PUBLISHED`
 
+A published Story also carries these fields:
+
+| Field | Description |
+| :--- | :--- |
+| `publishedAt` | When Snapchat accepted the post (ISO 8601). |
+| `storyId` | ID of the Snapchat Story the post became part of. Empty until the first analytics refresh finds it. |
+| `storyLookup` | `"NOT_FOUND"` when the Story could not be found on the profile. Empty otherwise. |
+
+See [Story analytics](#story-and-spotlight-analytics) for how the Story is found.
+
 ## Deleting a Published Post
 
 **Endpoint:** `DELETE /api/v1/misc/snapchat/post`
@@ -166,6 +176,12 @@ Permanently deletes a Spotlight or Saved Story published through bundle.social f
 ### Story And Spotlight Analytics
 
 Post analytics use Snapchat lifetime stats and map views, unique viewers, favorites, replies, shares, and screenshots into the standard post analytics fields.
+
+Snapchat returns no ID when a Story is published. The first analytics refresh, about 15 minutes after publishing, looks the Snap up in the profile's Story by its publish time and stores it (`externalData.SNAPCHAT.storyId`). From then on Story analytics are that Snap's stats.
+
+- Until the Snap is found, the Story has no analytics.
+- If Snapchat no longer lists the Story about 48 hours after publishing (7 days when Snapchat's Story listing keeps failing), we stop looking and set `externalData.SNAPCHAT.storyLookup` to `"NOT_FOUND"`. Such a Story gets no analytics.
+- A long video that Snapchat posts as several Snaps is read as its first Snap only.
 
 Raw Snapchat analytics can be enabled per organization. [Contact us](https://bundle.social/contact) if you need the original Snapchat stats payload alongside normalized metrics.
 
