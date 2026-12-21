@@ -86,6 +86,8 @@ Send Instagram-specific options inside `data.INSTAGRAM`.
 | `locationId` | `string` | Facebook Page/location ID to tag on posts or Reels. Not supported for Stories. |
 | `trialParams` | `object` | Trial Reels settings. Reels only. |
 | `musicSoundInfo` | `object` | Instagram audio settings for Reels. Requires Instagram connected via Facebook Login. |
+| `poll` | `object` | A caption poll (2-4 options). Feed photos, carousels and Reels only. Requires Instagram connected via Facebook Login. See [Polls](#polls). |
+| `isPollDurationExtended` | `boolean` | Keeps the poll open longer than Instagram's default voting time. Only together with `poll`. |
 
 ```json
 {
@@ -116,6 +118,41 @@ Send Instagram-specific options inside `data.INSTAGRAM`.
 <Warning>
 `autoFitImage` and `autoCropImage` are mutually exclusive. `musicSoundInfo` works only for `type: "REEL"` and only when the Instagram account is connected through Facebook Login.
 </Warning>
+
+### Polls
+
+Send `data.INSTAGRAM.poll` to add a poll to the caption of a feed photo, carousel or Reel. The caption (`text`) is the question. Options `optionA` and `optionB` are required; `optionC` and `optionD` are optional. Each option is 1-25 characters.
+
+```json
+{
+  "teamId": "team_123",
+  "title": "Instagram poll",
+  "status": "SCHEDULED",
+  "postDate": "2027-01-10T15:00:00.000Z",
+  "socialAccountTypes": ["INSTAGRAM"],
+  "data": {
+    "INSTAGRAM": {
+      "type": "POST",
+      "text": "Which one ships first?",
+      "uploadIds": ["upload_image_123"],
+      "poll": {
+        "optionA": "Dark mode",
+        "optionB": "Scheduling",
+        "optionC": "Analytics"
+      },
+      "isPollDurationExtended": true
+    }
+  }
+}
+```
+
+- Polls are not available on Stories (`400`, `Instagram polls are not available on stories.`).
+- A poll needs a caption (`400`, `An Instagram poll needs a caption: it is the question.`).
+- The account must be connected via Facebook Login. With a direct Instagram connection the post is rejected with `400` (`Instagram polls are available only for accounts connected via Facebook Login. Reconnect your Instagram account using the FACEBOOK method.`).
+- `isPollDurationExtended` keeps voting open longer than Instagram's default. Without `poll` it is rejected with `400` (`isPollDurationExtended can only be used together with poll.`).
+- Instagram limits the whole poll attachment to 200 characters, counted with its formatting. Four options of 25 characters fit, but quotes and backslashes take extra room. A poll over the limit is rejected with `400` (`Poll options are too long for Instagram: remove quotes or backslashes, or shorten the options.`).
+- A poll can't be changed after the post is published.
+- If Instagram publishes the post but can't attach the poll, the post still ends as `POSTED` and `errors.INSTAGRAM` carries the warning `Posted without the poll: Instagram published the post but could not attach the poll to it.`
 
 ### Instagram Misc Endpoints
 

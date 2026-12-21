@@ -6,10 +6,18 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-21">
+**Instagram caption polls:** `data.INSTAGRAM.poll` adds a poll with 2-4 options to the caption of a feed photo, carousel or Reel, and the caption is the question. `isPollDurationExtended` keeps voting open longer. Not on Stories, and only for accounts connected via Facebook Login. See [Instagram](/api-reference/platforms/instagram#polls).
+
+**Snapchat Story analytics:** Story analytics now read the Snap each post became. Snapchat returns no ID on publish, so the first analytics refresh, about 15 minutes after publishing, finds the Snap on the profile. Published Stories carry `externalData.SNAPCHAT.storyId` and `publishedAt`, and `storyLookup: "NOT_FOUND"` when the Story could not be found. See [Snapchat](/api-reference/platforms/snapchat#story-and-spotlight-analytics).
+
+**Threads search, mentions and profiles for everyone:** Meta approved the permissions, so Threads keyword search, mentions, profile lookup, replying to found posts and deleting a post from Threads work for every organization. Trending topics are still limited to selected organizations. See [Threads](/api-reference/platforms/threads#labs-search-mentions-profiles-and-trends).
+
 <Update label="2026-12-18">
 **bundle.social in the Claude directory:** connect Claude (claude.ai, Desktop, Cowork and mobile) from the [bundle.social listing](https://claude.ai/directory/connectors/bundlesocial) with one click. See [MCP](/api-reference/mcp#hosted-server-sign-in).
 
 **MCP: TikTok ad authorization asks first.** Turning on ad authorization of a TikTok post agrees to TikTok's Advertising Content Terms, so `manage_tiktok_ad_authorization` now shows the terms and the post and only turns it on after the user agrees (`acceptAdvertisingTerms`).
+||||||| 5cce7a3
 </Update>
 
 <Update label="2026-12-17">
