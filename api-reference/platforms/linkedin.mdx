@@ -267,10 +267,10 @@ Raw analytics for LinkedIn retain **reaction** breakdowns from the platform (per
 
 **Personal (member) posts** also get, in `metrics`: `clicks` (link clicks), `sends`, `followersGained` and `profileViews`. A metric LinkedIn refuses for a post is listed in `metrics.unavailableMetrics`; the others are still stored.
 
-**Account snapshots** carry `daily`, a day-by-day series for the last 364 complete UTC days, read with `GET /api/v1/analytics/social-account/raw`:
+**Account snapshots** carry `daily`, a day-by-day series for the last 30 complete UTC days, read with `GET /api/v1/analytics/social-account/raw`:
 
 - Personal profiles: `impressions`, `reactions`, `comments`, `reshares`, `saves`, `sends` and `followerGains`.
-- Pages: `impressions`, `uniqueImpressions`, `clicks`, `likes`, `comments`, `shares`, `organicFollowerGains` and `paidFollowerGains`.
+- Pages: `impressions`, `uniqueImpressions`, `clicks`, `likes`, `comments`, `shares`, `organicFollowerGains`, `paidFollowerGains` and `pageViews` (all page views, desktop and mobile). LinkedIn reports follower gains only, not lost followers.
 
 A series LinkedIn didn't answer is listed in `daily.unavailable`, and `daily` is `null` if none came back. LinkedIn keeps 12 months, so for a longer history keep older snapshots. The daily reactions, comments and reshares of a personal profile can differ from what LinkedIn shows (LinkedIn documents them as not consistent with its UI), and the newest day or two of Page follower gains read `0` because LinkedIn reports them two days late.
 
