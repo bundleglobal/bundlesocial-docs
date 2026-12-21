@@ -12,6 +12,8 @@ keywords: ["product updates", "new features", "release notes", "social media api
 **Snapchat Story analytics:** Story analytics now read the Snap each post became. Snapchat returns no ID on publish, so the first analytics refresh, about 15 minutes after publishing, finds the Snap on the profile. Published Stories carry `externalData.SNAPCHAT.storyId` and `publishedAt`, and `storyLookup: "NOT_FOUND"` when the Story could not be found. See [Snapchat](/api-reference/platforms/snapchat#story-and-spotlight-analytics).
 
 **Threads search, mentions and profiles for everyone:** Meta approved the permissions, so Threads keyword search, mentions, profile lookup, replying to found posts and deleting a post from Threads work for every organization. Trending topics are still limited to selected organizations. See [Threads](/api-reference/platforms/threads#labs-search-mentions-profiles-and-trends).
+
+**More daily account analytics (raw):** Instagram account snapshots carry a day-by-day `daily` series including `follower_count`, LinkedIn Page `daily` rows add `pageViews`, and Facebook `pageInsights` adds `page_actions_post_reactions_total` (reactions by type). See [Instagram](/api-reference/platforms/instagram), [LinkedIn](/api-reference/platforms/linkedin) and [Facebook](/api-reference/platforms/facebook).
 </Update>
 
 <Update label="2026-12-18">
