@@ -78,14 +78,20 @@ Discord does not provide analytics via its API. All metrics return `0`. It's a m
 ## Example
 
 ```javascript
-await bundle.post.create({
-  socialAccountTypes: ["DISCORD"],
-  data: {
-    DISCORD: {
-      channelId: "123456789012345678",
-      text: "Hello from bundle.social!",
-      username: "My Bot",
-      avatarUrl: "https://example.com/avatar.png"
+await bundle.post.postCreate({
+  requestBody: {
+    teamId: "team_123",
+    title: "Product update",
+    status: "SCHEDULED",
+    postDate: new Date(Date.now() + 60 * 60 * 1000).toISOString(), // in one hour
+    socialAccountTypes: ["DISCORD"],
+    data: {
+      DISCORD: {
+        channelId: "123456789012345678",
+        text: "Hello from bundle.social!",
+        username: "My Bot",
+        avatarUrl: "https://example.com/avatar.png"
+      }
     }
   }
 });

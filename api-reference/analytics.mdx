@@ -18,6 +18,45 @@ spent on the free plan. Analytics are included on Pro, Business, and Enterprise.
 
 ---
 
+## Read Analytics
+
+| What you want | Endpoint | Query |
+| :--- | :--- | :--- |
+| A connected account | `GET /api/v1/analytics/social-account` | `teamId`, `platformType` |
+| One post | `GET /api/v1/analytics/post` | `postId` + `platformType`, or `importedPostId` |
+| Many posts | `GET /api/v1/analytics/post/bulk` | `postIds` (up to 60), `platformType`, `page`, `limit` (max 20) |
+
+```http
+GET /api/v1/analytics/social-account?teamId=team_123&platformType=INSTAGRAM
+```
+
+```json
+{
+  "socialAccount": { "id": "sa_123", "type": "INSTAGRAM", "teamId": "team_123" },
+  "items": [
+    {
+      "id": "analytics_123",
+      "impressions": 42000,
+      "views": 1200,
+      "likes": 1337,
+      "comments": 58,
+      "followers": 9100,
+      "createdAt": "2026-12-22T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+- `items` holds every snapshot from the last 30 days, newest first. For the current numbers, take the first one.
+- The post endpoint returns `post` and `items` in the same way.
+- The bulk endpoint returns `results`, one `{ postId, items, error }` per post, and `pagination`. One post with an error doesn't fail the others.
+- Reading doesn't use up any refresh allowance. These numbers come from the last refresh, not live from the platform.
+- Analytics need a paid plan. On the Free plan these endpoints answer `403`.
+
+See [Available Metrics](#available-metrics-reference) for what each field means.
+
+---
+
 ## Analytics Refresh & Rate Limits
 
 ### Default Refresh
@@ -53,8 +92,8 @@ To protect US from our greatest and brightest vibe code engineers doing:
 
 ```typescript
 while (true) {
-  await bundlesocial.analytics.analyticsForceRefresh({
-    teamId: team.id,
+  await bundle.analytics.analyticsForceSocialAccountAnalytics({
+    requestBody: { teamId: team.id, platformType: 'INSTAGRAM' },
   });
 }
 ```
@@ -158,6 +197,12 @@ These values usually only increase, unless the platform removes or recalculates 
 
 ## Raw Analytics Data
 
+<Note>
+**Raw analytics are off until you ask for them.** They're included in every paid plan at no extra cost. We keep them off by default because we don't want to collect data you don't need.
+
+To turn them on, [contact us](https://bundle.social/contact) with your organization ID and the platforms you want. We store raw data from that moment on, not for the past, so the first results appear after the next analytics refresh. Until then the raw endpoints return `200` with an empty `items` list.
+</Note>
+
 In addition to the parsed analytics data described above, raw analytics data is available through dedicated raw endpoints. Raw analytics contain the raw payload we store for the snapshot. Depending on the platform, this can be the original API response, a flat metric object built from platform insights, or a platform payload plus a computed summary. This includes:
 
 - Platform-specific metrics that may not be mapped to our standard schema
@@ -214,11 +259,11 @@ Raw responses use the same wrapper shape as parsed analytics, but each item incl
 
 For exact raw payload examples, use the platform pages:
 
-- [Instagram raw analytics](/api-reference/platforms/instagram#raw-analytics-demographics--audience-data)
+- [Instagram raw analytics](/api-reference/platforms/instagram#raw-analytics-demographics-&-audience-data)
 - [Facebook raw analytics](/api-reference/platforms/facebook#raw-analytics)
 - [LinkedIn raw analytics](/api-reference/platforms/linkedin#raw-analytics)
-- [TikTok raw analytics](/api-reference/platforms/tiktok#raw-analytics-demographics--audience-data)
-- [YouTube raw analytics](/api-reference/platforms/youtube#raw-analytics-demographics--audience-data)
+- [TikTok raw analytics](/api-reference/platforms/tiktok#raw-analytics-demographics-&-audience-data)
+- [YouTube raw analytics](/api-reference/platforms/youtube#raw-analytics-demographics-&-audience-data)
 - [Snapchat analytics](/api-reference/platforms/snapchat#analytics)
 - [Threads raw analytics](/api-reference/platforms/threads#raw-analytics)
 - [Pinterest raw analytics](/api-reference/platforms/pinterest#raw-analytics)
@@ -229,6 +274,8 @@ For exact raw payload examples, use the platform pages:
 
 ### Raw Availability By Platform
 
+What you get for each platform once raw analytics are turned on for it:
+
 | Platform | Profile raw | Post raw | Typical contents |
 | :--- | :--- | :--- | :--- |
 | Instagram | Yes | Yes | Account info, daily totals, demographics, media insights |
@@ -236,14 +283,14 @@ For exact raw payload examples, use the platform pages:
 | LinkedIn | Yes | Yes | Member/org analytics, share statistics, reaction breakdowns where available |
 | TikTok | Yes | Yes | Account metrics, audience splits, video watch and source metrics |
 | YouTube | Yes | Yes | Channel/video statistics, video demographics where available |
-| Snapchat | Optional | Optional | Public Profile, Story, and Spotlight stats when raw Snapchat analytics is enabled for the organization |
+| Snapchat | Yes | Yes | Public Profile, Story, and Spotlight stats |
 | Threads | Yes | Yes | Profile/media insights returned by Threads |
 | Pinterest | Yes | Yes | User/pin analytics and lifetime metric payloads |
 | Reddit | Limited | Limited | Listing data and engagement fields returned by Reddit |
 | Mastodon | Limited | Limited | Account/status payloads with basic engagement |
 | Bluesky | Limited | Limited | Actor/post payloads and calculated engagement inputs |
 | Google Business | Yes | No post raw | Location info, daily metrics, computed summary |
-| Twitter/X | No | No | No raw payloads; analytics are on demand only (see the X page) |
+| Twitter/X | On demand | On demand | Saved only when you force a refresh, which is billed from X credits (see the X page) |
 | Discord | No | No | Messaging platform; no analytics API |
 | Slack | No | No | Messaging platform; no analytics API |
 
@@ -263,13 +310,13 @@ A quick reference for what each platform gives us (and what it doesn't).
 | :--- | :--- | :--- | :--- |
 | [Instagram](/api-reference/platforms/instagram) | Rolling (30d) | Lifetime | Views (Unique) returns 0 |
 | [Facebook](/api-reference/platforms/facebook) | Rolling (30d) | Lifetime | Profile: likes, comments, post count all return 0 |
-| [LinkedIn (Personal)](/api-reference/platforms/linkedin) | Rolling (30d) | Rolling (30d) | Views, post count, following return 0 |
-| [LinkedIn (Org)](/api-reference/platforms/linkedin) | Rolling (30d) | Rolling (30d) | Post count, following, post saves return 0; post views only for video posts |
+| [LinkedIn (Personal)](/api-reference/platforms/linkedin) | Rolling (30d) | Lifetime | Views, post count, following return 0 |
+| [LinkedIn (Org)](/api-reference/platforms/linkedin) | Lifetime | Lifetime | Following, post saves return 0; post views only for video posts |
 | [Twitter/X](/api-reference/platforms/twitter) | On demand | On demand | Forced refresh only, billed from X credits; profile returns followers, following and post count only |
-| [TikTok](/api-reference/platforms/tiktok) | Rolling (30d) | Lifetime | Post saves return 0 |
+| [TikTok](/api-reference/platforms/tiktok) | Rolling (30d) | Lifetime | Audience details can take up to 48 hours |
 | [YouTube](/api-reference/platforms/youtube) | Lifetime | Lifetime | Profile likes, following, post shares return 0 |
 | [Snapchat](/api-reference/platforms/snapchat) | Lifetime | Lifetime | Public Profile required; raw payloads require organization-level enablement |
-| [Threads](/api-reference/platforms/threads) | Rolling | Lifetime | Following returns 0 |
+| [Threads](/api-reference/platforms/threads) | Rolling | Lifetime | Profile impressions and following return 0; use views |
 | [Pinterest](/api-reference/platforms/pinterest) | Rolling (30d) | Mixed | Profile comments, post shares return 0 |
 | [Reddit](/api-reference/platforms/reddit) | N/A | Lifetime | All profile analytics return 0 |
 | [Mastodon](/api-reference/platforms/mastodon) | Snapshot | Lifetime | Most metrics return 0 - very limited |

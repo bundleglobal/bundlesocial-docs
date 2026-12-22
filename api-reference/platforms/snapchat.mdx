@@ -27,7 +27,7 @@ Pass `snapchatConnectionMethod` to [`connect`](/api-reference/connect-social-acc
 | `PERSONAL` (default) | The Public Profile of the Snapchat login itself. | No. The profile returned during OAuth becomes the publishing target. |
 | `BUSINESS` | Any Public Profile of the Snap Business organizations the login belongs to. We also request the `snapchat-marketing-api` scope. | Yes. The profiles are listed in `socialAccount.channels`; pick one with `set-channel`. `refresh-channels` reloads the list. |
 
-The login needs the **Admin or Collaborator** role on a profile for it to be listed under `BUSINESS`. If it has a role on none, the connection ends with `snapchat-no-business-profiles`. Accounts connected before `BUSINESS` existed have `snapchatConnectionMethod: null` and behave as `PERSONAL`. On a portal link without `snapchatConnectionMethod`, the user chooses the method in the portal.
+The login needs the **Admin or Collaborator** role on a profile for it to be listed under `BUSINESS`. **To publish, it needs Admin or Owner:** a Collaborator can connect the profile, but Snapchat refuses their posts. If it has a role on none, the connection ends with `snapchat-no-business-profiles`. Accounts connected before `BUSINESS` existed have `snapchatConnectionMethod: null` and behave as `PERSONAL`. On a portal link without `snapchatConnectionMethod`, the user chooses the method in the portal.
 
 ## Post Options
 
@@ -54,7 +54,7 @@ Every Snap posted with a `link` gets a link sticker. `SAVED_STORY` does not supp
   "teamId": "team_123",
   "title": "Launch Story",
   "status": "SCHEDULED",
-  "postDate": "2026-07-20T15:00:00.000Z",
+  "postDate": "2030-06-20T15:00:00.000Z",
   "socialAccountTypes": ["SNAPCHAT"],
   "data": {
     "SNAPCHAT": {
@@ -72,7 +72,7 @@ Every Snap posted with a `link` gets a link sticker. `SAVED_STORY` does not supp
   "teamId": "team_123",
   "title": "Launch Spotlight",
   "status": "SCHEDULED",
-  "postDate": "2026-07-20T15:00:00.000Z",
+  "postDate": "2030-06-20T15:00:00.000Z",
   "socialAccountTypes": ["SNAPCHAT"],
   "data": {
     "SNAPCHAT": {
@@ -122,7 +122,7 @@ Every Snap posted with a `link` gets a link sticker. `SAVED_STORY` does not supp
 
 | Error | What it means | Fix |
 | :--- | :--- | :--- |
-| `snapchat-no-business-profiles` (on connect with `BUSINESS`) | The login has no role on any Public Profile of its Snap Business organizations. | Ask an organization admin to give the login the Admin or Collaborator role on a profile, then connect again. |
+| `snapchat-no-business-profiles` (on connect with `BUSINESS`) | The login has no role on any Public Profile of its Snap Business organizations. | Ask an organization admin to give the login the Admin role on a profile, then connect again. |
 | "This Snapchat account has no Public Profile" (on connect) | The Snapchat login has no Public Profile. Snapchat's API can only publish as a Public Profile. | Create a Public Profile in the Snapchat app, or log in with the account that owns it, then connect again. |
 | `SNAP:AUTHORIZATION_PERMISSION_DENIED` "Could not upload Snapchat media" | The connected Snapchat account can see the profile but is not its **Owner or Admin** (e.g. a collaborator, or access only through Ads Manager). | Give that account the Admin role on the Public Profile, or reconnect with the account that owns it. |
 | `SNAP:MEDIA_NOT_VALID_FOR_STORY_POSTING` | The media doesn't meet Snapchat's Story requirements. | Use an MP4 video of 5-300 seconds, at least 540x960. |
@@ -183,6 +183,6 @@ Snapchat returns no ID when a Story is published. The first analytics refresh, a
 - If Snapchat no longer lists the Story about 48 hours after publishing (7 days when Snapchat's Story listing keeps failing), we stop looking and set `externalData.SNAPCHAT.storyLookup` to `"NOT_FOUND"`. Such a Story gets no analytics.
 - A long video that Snapchat posts as several Snaps is read as its first Snap only.
 
-Raw Snapchat analytics can be enabled per organization. [Contact us](https://bundle.social/contact) if you need the original Snapchat stats payload alongside normalized metrics.
+Raw analytics add the original Snapchat stats payload. [Ask us to turn them on](/api-reference/analytics#raw-analytics-data); they're included in every paid plan.
 
 With raw analytics on, profile raw data also includes `demographics`: Snapchat's lifetime profile stats broken down by **age × gender** (`AGE_GENDER`) and **country** (`COUNTRY`), exactly as Snapchat returns them (each stat has a `dimension_breakdown` such as `AGE_18_24` plus `value` and `percentage_value`). These describe your viewers, not a follower list. If Snapchat doesn't return a breakdown for a profile, `demographics` is `null`.

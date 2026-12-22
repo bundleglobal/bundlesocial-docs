@@ -27,7 +27,7 @@ Use a `channelId` from `socialAccount.channels`.
 
 | Field | Required | Description |
 | :--- | :--- | :--- |
-| `type` | Yes | One of `FACEBOOK`, `INSTAGRAM`, `LINKEDIN`, `YOUTUBE`, `GOOGLE_BUSINESS`. |
+| `type` | Yes | One of `FACEBOOK`, `INSTAGRAM`, `LINKEDIN`, `YOUTUBE`, `GOOGLE_BUSINESS`, `SNAPCHAT`. |
 | `teamId` | Yes | Team ID. |
 | `channelId` | Yes | ID from `socialAccount.channels`. |
 
@@ -40,6 +40,7 @@ Use a `channelId` from `socialAccount.channels`.
 | LinkedIn | Member profile or Company Page / organization |
 | YouTube | YouTube channel |
 | Google Business | Business location |
+| Snapchat connected with `BUSINESS` | Public Profile |
 
 <Warning>
 If you skip `set-channel` for a platform that requires it, the social account remains connected but has no selected publishing target (`externalId` is empty). Posts, comments, imports, analytics, and Google Business APIs can fail because bundle.social has no concrete Page/channel/location to act on.
@@ -90,6 +91,7 @@ Use `refresh-channels` when `socialAccount.channels` may be stale.
 | LinkedIn | Member profile and organizations |
 | YouTube | Channels |
 | Google Business | Locations |
+| Snapchat connected with `BUSINESS` | Public Profiles |
 
 <Note>
 Direct Instagram OAuth does not support `refresh-channels`.
@@ -112,7 +114,7 @@ Use `unset-channel` when the user picked the wrong target and wants to choose an
 
 | Field | Required | Description |
 | :--- | :--- | :--- |
-| `type` | Yes | One of `FACEBOOK`, `INSTAGRAM`, `LINKEDIN`, `YOUTUBE`, `GOOGLE_BUSINESS`. |
+| `type` | Yes | One of `FACEBOOK`, `INSTAGRAM`, `LINKEDIN`, `YOUTUBE`, `GOOGLE_BUSINESS`, `SNAPCHAT`. |
 | `teamId` | Yes | Team ID. |
 
 ### What Happens

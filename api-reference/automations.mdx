@@ -272,7 +272,7 @@ That's exactly what `SEND_PRIVATE_REPLY` is. One private reply per comment, text
 
 ### "Does it work on posts I didn't publish through bundle.social?"
 
-Not for comment triggers right now. DM triggers work for any conversation.
+Yes. Leave out `postId` and the trigger covers every post on the account. To cover one such post, send its `platformPostId`. DM triggers work for any conversation.
 
 ### "Is there a visual flow builder?"
 

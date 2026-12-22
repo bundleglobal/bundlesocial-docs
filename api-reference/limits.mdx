@@ -19,6 +19,18 @@ We validate everything before sending to the platform. If your content breaks a 
 **Upload ceiling.** Regardless of platform, the largest file we accept is **5 GB** for video (higher on request, per organization - and only via [Multipart Upload](/api-reference/upload-content)), **25 MB** for images, and **100 MB** for documents (PDF). The per-platform limits below are often lower - we enforce the smaller of the two.
 </Note>
 
+### File Formats
+
+You can upload **JPG, PNG and GIF** images, **MP4 and MOV** videos, and **PDF** documents. WebP and WebM files are refused at upload.
+
+Some platforms accept less:
+
+| Platform | Accepts |
+| :--- | :--- |
+| X, LinkedIn, Reddit, Bluesky, Snapchat | Videos in **MP4 only**, no MOV |
+| TikTok photo posts | Images in **JPG/JPEG only** |
+| Google Business | Images only, no video |
+
 ---
 
 ## Instagram
@@ -77,7 +89,8 @@ We validate everything before sending to the platform. If your content breaks a 
 | Constraint | Value |
 | :--- | :--- |
 | Files | 1-35 images |
-| Format | **JPG/JPEG/WebP only** - PNG and other formats will be rejected for TikTok Photo Mode |
+| Format | **JPG/JPEG only** |
+| Music | Required by TikTok: set `autoAddMusic: true` or `musicSoundInfo` |
 | Max size | 20 MB each |
 | Max resolution | 1080x1920 (portrait) or 1920x1080 (landscape). Larger images are rejected unless `autoScale: true` |
 
@@ -113,6 +126,7 @@ We validate everything before sending to the platform. If your content breaks a 
 | :--- | :--- |
 | Files | 0-10 (images, videos, OR documents - not mixed) |
 | **Videos** | |
+| Video format | MP4 only |
 | Max videos | 1 |
 | Video max size | 2 GB |
 | Video resolution | 256x144 to 4096x4096 |
@@ -135,6 +149,7 @@ We validate everything before sending to the platform. If your content breaks a 
 | :--- | :--- |
 | Files | 0-4 (images and/or videos) |
 | **Videos** | |
+| Video format | MP4 only |
 | Video max size | 512 MB |
 | Video aspect ratio | 1:3 to 3:1 |
 | Video min length | 0.5s |
@@ -210,6 +225,7 @@ We validate everything before sending to the platform. If your content breaks a 
 | Constraint | Value |
 | :--- | :--- |
 | Files | 0-1 (image or video) |
+| Video format | MP4 only |
 | Video max size | 1 GB |
 | Video aspect ratio | 9:16 to 16:9 |
 | Video duration | 4s - 15 min (900s) |
@@ -275,11 +291,9 @@ We validate everything before sending to the platform. If your content breaks a 
 
 | Constraint | Value |
 | :--- | :--- |
-| Files | 0-4 (images and/or videos, mixed allowed) |
-| Max videos | 1 |
+| Files | Up to 4 images, or 1 video (not mixed) |
 | Video max size | 99 MB |
 | Video aspect ratio | 1:3 to 1:1 |
-| Max images | 4 |
 | Image max size | 16 MB each |
 | Text | Instance-dependent (usually 500 chars) |
 
@@ -289,12 +303,11 @@ We validate everything before sending to the platform. If your content breaks a 
 
 | Constraint | Value |
 | :--- | :--- |
-| Files | 0-4 (images and/or videos) |
+| Files | Up to 4 images, or 1 video (not mixed) |
+| Image max size | 2 MB each |
+| Video format | MP4 only |
+| Video max size | 100 MB |
 | Text | 300 characters |
-
-<Info>
-Bluesky has minimal media restrictions on their end. We enforce basic file count limits, but the platform is relatively permissive compared to others.
-</Info>
 
 ---
 
@@ -349,7 +362,7 @@ Bluesky has minimal media restrictions on their end. We enforce basic file count
 | Instagram Post | 20 | N/A (bitrate limit) | 15 min | 8 MB |
 | Instagram Reel | 1 | N/A (bitrate limit) | 15 min | - |
 | Instagram Story | 1 | 100 MB | 60s | 8 MB |
-| TikTok Video | 1 | 1 GB | 10 min | - |
+| TikTok Video | 1 | 1 GB | 10 min, or up to 60 min if the account allows it | - |
 | TikTok Image | 35 | - | - | 20 MB |
 | YouTube Short | 1 | 5 GB | 3 min | - |
 | YouTube Video | 1 | 5 GB | 4 hours | - |
@@ -358,13 +371,13 @@ Bluesky has minimal media restrictions on their end. We enforce basic file count
 | Facebook Post | 20 | N/A (bitrate limit) | 20 min | 4 MB |
 | Facebook Reel | 1 | N/A (bitrate limit) | 20 min | - |
 | Facebook Story | 1 | N/A (bitrate limit) | 60s | 4 MB |
-| Pinterest | 1 | 2 GB | 15 min | 5 MB |
+| Pinterest | 1 video or 5 images | 2 GB | 15 min | 5 MB |
 | Reddit | 1 / 10 gallery | 1 GB | 15 min | 20 MB |
 | Threads | 10 | 1 GB | - | 8 MB |
 | Discord | 10 | 25 MB | - | 25 MB |
 | Slack | 4 | 1 GB | - | 1 GB |
-| Mastodon | 4 | 99 MB | - | 16 MB |
-| Bluesky | 4 | - | - | - |
+| Mastodon | 4 images or 1 video | 99 MB | - | 16 MB |
+| Bluesky | 4 images or 1 video | 100 MB | - | 2 MB |
 | Google Business | 1 | - | - | 5 MB |
 | Snapchat Story | 1 | 400 MB | 300s | 100 MB |
 | Snapchat Saved Story | 20 | 400 MB | 180s each, 300s combined | 100 MB |
@@ -375,7 +388,7 @@ Bluesky has minimal media restrictions on their end. We enforce basic file count
 
 | Platform | Main text field limit | Other text field limits |
 | :--- | :--- | :--- |
-| Instagram | `text`: 2,000 | `collaborators` username max 30, `tagged` username max 30, optional `altText` on image posts |
+| Instagram | `text`: 2,200 | `collaborators` username max 30, `tagged` username max 30, optional `altText` on image posts |
 | TikTok | `text`: 2,200 (video), 4,000 (photo) | `title` (photo only): 90, `locationName`: 255 |
 | YouTube | `text` (title): 100 | `description`: 5,000 |
 | LinkedIn | `text`: 3,000 | `mediaTitle`: 200 |

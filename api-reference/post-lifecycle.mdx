@@ -1,0 +1,130 @@
+---
+title: Post Lifecycle
+description: "What happens to a post from create to published: statuses, partial failures, retries, safe re-sends, deleting, disconnected accounts, and what counts toward your limit."
+icon: arrows-spin
+keywords: ["post status", "retry failed post", "partial failure", "referencekey", "cancel scheduled post", "monthly post limit"]
+"og:title": "Post Lifecycle - Statuses, Retries and Deleting"
+"og:description": "How a post moves from SCHEDULED to POSTED or ERROR, what happens when one platform fails, and how to retry without publishing twice."
+---
+
+One post can go to many platforms. It has one `status` for the whole post, plus a separate result for each platform.
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    [*] --> SCHEDULED
+    DRAFT --> SCHEDULED : You schedule it
+    SCHEDULED --> PROCESSING : postDate arrives
+    PROCESSING --> RETRYING : Temporary failure
+    RETRYING --> POSTED
+    RETRYING --> ERROR
+    PROCESSING --> POSTED : Every platform succeeded
+    PROCESSING --> ERROR : At least one platform failed
+    ERROR --> SCHEDULED : You retry it
+```
+
+## Statuses
+
+| Status | What it means | Can you edit it? |
+| :--- | :--- | :--- |
+| `DRAFT` | Saved, won't be published until you schedule it. | Yes |
+| `SCHEDULED` | Waiting for its `postDate`. | Yes |
+| `PROCESSING` | Being published right now. | No |
+| `RETRYING` | A platform failed for a temporary reason and we're trying again. | No |
+| `POSTED` | Published on every platform. | No |
+| `ERROR` | At least one platform failed. The others may be live. | No, but you can [retry](#retrying-a-failed-post) |
+| `DELETED` | You deleted it. | No |
+
+`REVIEW` is also a possible value. Treat it like `PROCESSING`: the platform hasn't given a final answer yet.
+
+## When Some Platforms Fail
+
+There is no "partially published" status. If you post to Instagram, Facebook and TikTok and only TikTok fails, the post ends as `ERROR`, and Instagram and Facebook are live.
+
+Check each platform separately:
+
+| Field | What it tells you |
+| :--- | :--- |
+| `externalData.<PLATFORM>` | Has an `id` or `permalink` when the platform has the post. |
+| `errorsVerbose.<PLATFORM>` | Why the platform failed: `code`, `userFacingMessage`, `isTransient`. Use this one in your code. See [Errors](/api-reference/errors). |
+| `errors.<PLATFORM>` | The same reason as plain text. It can also hold a warning on a platform that succeeded, so don't use it alone to detect a failure. |
+
+<Warning>
+**TikTok saves an `id` before it confirms the post.** For TikTok, check that `externalData.TIKTOK.status` is `PUBLISH_COMPLETE`. The error code `TIKTOK:TIMEOUT` means TikTok didn't confirm within 24 hours: the post may still be live.
+</Warning>
+
+## When You Get The Webhook
+
+`post.published` is sent once, when **every** platform has a final result. Check `data.status` for `POSTED` or `ERROR`; there is no `post.failed` event.
+
+One slow platform holds the webhook back for the whole post. TikTok can take up to 24 hours to confirm. To see results sooner, call `GET /api/v1/post/{id}`: each platform's result is saved as soon as that platform finishes.
+
+## Retrying A Failed Post
+
+**We retry on our own first.** When a platform fails for a temporary reason, we usually make up to 3 attempts, minutes apart. Where a second attempt could publish the post twice, as on Reddit, we don't retry automatically.
+
+**Then you can retry by hand:** `POST /api/v1/post/{id}/retry`.
+
+```ts
+await bundle.post.postRetry({ id: "post_123" });
+```
+
+- Works only on posts in `ERROR`.
+- Goes only to the platforms that failed. A platform that already has the post is skipped, so nothing is published twice there.
+- Doesn't count toward your monthly limit again.
+- Works up to 6 times per post, and not after its uploads were deleted.
+- You get a new `post.published` webhook when it finishes.
+
+<Warning>
+**Retry the post, don't create a new one.** A new post counts toward your limit and publishes again on the platforms that already worked.
+
+If the error code is `PUBLISH:INTERRUPTED`, read the message first: the post may already be live. See [Interrupted Publishes](/api-reference/errors#interrupted-publishes).
+</Warning>
+
+## Creating A Post Safely
+
+If your create request times out, you can't tell whether we got it. Send your own ID as `referenceKey` with every post, and a repeated request can't create it twice:
+
+- `409` means the first request went through. Get the post with `GET /api/v1/post/reference-key/{referenceKey}`.
+- A success response means the first request never reached us, and the post exists now.
+
+See the [full example](/api-reference/examples#safe-retries-with-referencekey).
+
+<Tip>
+**Want to check a post without publishing it?** Create it as a `DRAFT`. Drafts go through the same media and field checks and don't count toward your monthly limit. `postDate` is required for drafts too, so send any valid date.
+</Tip>
+
+## Deleting A Post
+
+`DELETE /api/v1/post/{id}` does different things depending on the status:
+
+| Status when you delete | What happens |
+| :--- | :--- |
+| `DRAFT`, `SCHEDULED` | Cancelled. It won't be published. |
+| `PROCESSING`, `RETRYING` | **Doesn't stop the publish.** The post can still go live on some platforms, and you get no webhook for it. Wait for `POSTED` or `ERROR` before you delete. |
+| `POSTED`, `ERROR` | Removed from bundle.social only. It stays on the social platform. |
+
+To remove a post from the platform itself, use that platform's delete endpoint, where one exists. See the [platform pages](/api-reference/platforms/index).
+
+You can still read a deleted post for 30 days: `GET /api/v1/post/{id}`, or list them with `GET /api/v1/post?teamId=...&status=DELETED`. Its `externalData` shows where it went out.
+
+## When An Account Is Disconnected
+
+- **Draft and scheduled posts** lose that account. A scheduled post that has no other account left becomes a `DRAFT`.
+- **Posts already being published** aren't cancelled.
+
+After the user connects the account again, call `POST /api/v1/post/reconnect-social-account` with `teamId` and `type`. It adds the account back to those posts and reschedules the drafts whose date is still in the future. To see which posts it would change, call `GET /api/v1/post/reconnect-social-account/candidates` first.
+
+## What Counts Toward Your Monthly Limit
+
+| | Counts? |
+| :--- | :--- |
+| One post to several platforms | Once |
+| A draft | No, until you schedule it |
+| A post you edit | No extra |
+| A retry of a failed post | No extra |
+| A failed post | Yes |
+| A scheduled post deleted before we tried to publish it | No |
+| A post deleted after it was published or failed | Yes |
+
+A post counts in the month you schedule it, not the month it goes out. At the limit, new posts get `403`; posts you already scheduled still go out. Limits per plan are in [Rate Limits](/api-reference/rate-limits#monthly-organization-wide-limits).

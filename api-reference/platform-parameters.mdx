@@ -29,11 +29,19 @@ The [CLI](/api-reference/cli) builds `data` for you: `--content` → `text`, `-m
 | Field | Type | Notes |
 |---|---|---|
 | `text` | string | Post text. ~280 chars (longer if the connected account is X Premium). |
-| `uploadIds` | string[] | Up to 4 images **or** 1 video/GIF. |
+| `uploadIds` | string[] | Up to 4 files, images and videos can be mixed. Videos: MP4 only. |
 | `replySettings` | `EVERYONE` \| `FOLLOWING` \| `MENTIONED_USERS` \| `SUBSCRIBERS` \| `VERIFIED` | Who can reply. |
 | `isAiGenerated` | boolean | Adds X's "made with AI" label to a post with AI-generated media. |
+| `mediaItems` | `{ uploadId, altText? }[]` | Alt text per image, max 1,000 characters. Every `uploadId` must also be in `uploadIds`. |
+| `thread` | `{ text?, uploadIds? }[]` | Publish a thread of up to 25 tweets, in order. The top-level `text` is then ignored. List every file in the top-level `uploadIds` too. |
+| `tweetStorm` | boolean | Split a long `text` into a thread automatically. |
+| `tweetStormNumbering` | boolean | With `tweetStorm`, add "1/n" to each tweet. |
+| `poll` | `{ options, durationMinutes }` | 2-4 options, max 25 characters each. 5 to 10,080 minutes. Not with media, a quote or a thread. |
+| `quoteTweetId` | string | ID of a tweet to quote. |
+| `replyToTweetId` | string | ID of a tweet to reply to. |
+| `subscribersOnly` | boolean | Show the tweet only to your paid subscribers. |
 
-Threads: post the first tweet, then add the rest as replies with `comments:create --post-id <id> -c "..." -c "..."` (X threads go through the [comments](/api-reference/comments) API, not `data`). No analytics surface for X.
+Analytics are on demand and billed from X credits. See [X billing](/api-reference/platforms/twitter#billing).
 
 ```json
 { "TWITTER": { "text": "Shipping day 🚀", "replySettings": "EVERYONE" } }
@@ -44,7 +52,7 @@ Threads: post the first tweet, then add the rest as replies with `comments:creat
 | Field | Type | Notes |
 |---|---|---|
 | `text` | string | ~300 chars. |
-| `uploadIds` | string[] | Up to 4 images, or 1 video (set `videoAlt`). |
+| `uploadIds` | string[] | Up to 4 images (2 MB each), or 1 MP4 video up to 100 MB (set `videoAlt`). |
 | `tags` | string[] | Extra hashtags (without `#`), up to 8. |
 | `labels` | (`!no-unauthenticated` \| `porn` \| `sexual` \| `nudity` \| `graphic-media`)[] | Self-labels / content warnings. |
 | `quoteUri` | string | AT-URI of a post to quote (`at://…/app.bsky.feed.post/<rkey>`). |
@@ -75,8 +83,8 @@ Threads: post the first tweet, then add the rest as replies with `comments:creat
 | Field | Type | Notes |
 |---|---|---|
 | `text` | string | ~500 chars. |
-| `uploadIds` | string[] | Up to ~10 images, or 1 video. |
-| `mediaItems` | `{ uploadId, altText? }[]` | Per-image alt text (alternative to `uploadIds`). |
+| `uploadIds` | string[] | Up to 10 files, images and videos can be mixed. |
+| `mediaItems` | `{ uploadId, altText? }[]` | Alt text per file. Every `uploadId` must also be in `uploadIds`. |
 | `topicTag` | string | One topic tag shown in the post header. 1–50 chars, no periods (`.`) or ampersands (`&`). |
 | `locationId` / `locationName` | string | Location tag, both together. Find one with `GET /api/v1/misc/threads/locations` ([Threads](/api-reference/platforms/threads#location-tags)). |
 | `replyControl` | `everyone` \| `accounts_you_follow` \| `mentioned_only` \| `parent_post_author_only` \| `followers_only` | Who can reply. Threads defaults to `everyone`. |
@@ -98,7 +106,7 @@ Polls, GIFs and link attachments only work on text-only posts - Threads rejects 
 | Field | Type | Notes |
 |---|---|---|
 | **`text`** | string | ~3000 chars. A post needs text, media, a link or a poll. Works for a personal profile or a company page depending on which account the user connected. |
-| `uploadIds` | string[] | Images, a single video, or a document/PDF. |
+| `uploadIds` | string[] | Up to 10 images, 1 MP4 video, or 1 PDF. |
 | `link` | string (URL) | For an article-preview post. Not with media or a poll. |
 | `poll` | `{ question, options, duration }` | Question 1-140 chars, 2-4 options of 1-30 chars, `duration` `ONE_DAY` \| `THREE_DAYS` (default) \| `SEVEN_DAYS` \| `FOURTEEN_DAYS`. Not with media or a link. See [LinkedIn polls](/api-reference/platforms/linkedin#polls). |
 | `thumbnail` | string (URL) | Cover image. |
@@ -137,14 +145,14 @@ Mentions: discover URNs with `integrations:trigger linkedin:mentions --data '{"q
 |---|---|---|
 | `type` | `POST` \| `REEL` \| `STORY` | `POST` = single image, carousel (`carouselItems`), or feed video; `REEL` = single video; `STORY` = image or short video. |
 | `text` | string | Caption. |
-| `uploadIds` | string[] | Single image/video for `POST`/`REEL`/`STORY`. Square ≥1080×1080 or portrait 4:5; Reels 9:16, up to 90s. |
+| `uploadIds` | string[] | Single image/video for `POST`/`REEL`/`STORY`. Up to 20 files for a carousel. Images between 4:5 and 1.91:1. Reels: 3s to 15 min, 9:16 recommended. |
 | `altText` | string | Alt text for a single-image post. |
-| `carouselItems` | `{ uploadId, altText?, tagged?: { username, x, y }[] }[]` | Carousel slides (for `type: POST`). |
+| `carouselItems` | `{ uploadId, altText?, tagged?: { username, x, y }[] }[]` | Alt text and tags per slide (for `type: POST`). Every `uploadId` must also be in `uploadIds`. |
 | `thumbnailOffset` | number (ms) | Frame to use as the published video's cover. |
 | `thumbnail` | string (URL) | Cover image (alternative to offset). |
 | `shareToFeed` | boolean | Reels only - also show in the Feed tab. |
 | `collaborators` | string[] | Usernames to invite as collaborators. |
-| `tagged` | `{ username, x?, y? }[]` | People tags for a single-image post. |
+| `tagged` | `{ username, x?, y? }[]` | People tags. On an image, `x` and `y` (0-1) are required. On a video, send the username only. |
 | `locationId` | string | A location Page ID. Find one with `GET /api/v1/misc/instagram/locations?teamId=...&q=...` ([Instagram](/api-reference/platforms/instagram#instagram-misc-endpoints)). |
 | `autoFitImage` / `autoCropImage` | boolean | Let bundle.social fit/crop the image to a valid aspect ratio. |
 | `trialParams` | `{ graduationStrategy: "MANUAL" \| "SS_PERFORMANCE" }` | Reels only - trial reels are shown to non-followers first. |
@@ -167,7 +175,7 @@ Account types are connected via Facebook or directly via Instagram (`instagramCo
 ```
 
 ```json
-{ "INSTAGRAM": { "type": "POST", "text": "Carousel", "carouselItems": [
+{ "INSTAGRAM": { "type": "POST", "text": "Carousel", "uploadIds": ["<id1>", "<id2>"], "carouselItems": [
   { "uploadId": "<id1>", "altText": "slide 1" },
   { "uploadId": "<id2>", "altText": "slide 2" }
 ] } }
@@ -178,10 +186,10 @@ Account types are connected via Facebook or directly via Instagram (`instagramCo
 | Field | Type | Notes |
 |---|---|---|
 | `type` | `VIDEO` \| `IMAGE` | `VIDEO` = 1 video; `IMAGE` = photo carousel. |
-| **`privacy`** | `PUBLIC_TO_EVERYONE` \| `MUTUAL_FOLLOW_FRIENDS` \| `FOLLOWER_OF_CREATOR` \| `SELF_ONLY` | Effectively required by TikTok. |
+| `privacy` | `PUBLIC_TO_EVERYONE` \| `MUTUAL_FOLLOW_FRIENDS` \| `FOLLOWER_OF_CREATOR` \| `SELF_ONLY` | Who can see the post. Default: `PUBLIC_TO_EVERYONE`. |
 | `text` | string | Caption. Max 2,200 characters for `VIDEO`, 4,000 for `IMAGE`. |
 | `title` | string | `IMAGE` only. Title of the photo post, max 90 characters. |
-| `uploadIds` | string[] | The video, or 1-35 photos for `type: IMAGE`. Video: MP4/MOV/WEBM, ≥540p, portrait 9:16 recommended, up to ~10 min. |
+| `uploadIds` | string[] | The video, or 1-35 photos for `type: IMAGE`. Photos: JPG/JPEG only. Video: MP4 or MOV, at least 360×360, 9:16 recommended, up to 10 min (up to 60 min if the account allows it). |
 | `locationId` / `locationName` | string | Location tag on the post, both together. Find one with `GET /api/v1/misc/tiktok/locations?teamId=...&q=...` ([TikTok](/api-reference/platforms/tiktok#location-tags)). |
 | `photoCoverIndex` | number | Which photo is the cover (for `type: IMAGE`). |
 | `thumbnailOffset` | number (ms) | Frame to use as the video cover. |
@@ -189,8 +197,8 @@ Account types are connected via Facebook or directly via Instagram (`instagramCo
 | `isBrandContent` / `isOrganicBrandContent` | boolean | Disclosure: paid third-party partnership / promoting your own business. |
 | `disableComments` / `disableDuet` / `disableStitch` | boolean | Interaction restrictions. |
 | `isAiGenerated` | boolean | Mark the video as AI-generated. |
-| `autoAddMusic` | boolean | Let TikTok add music to photos. |
-| `autoScale` | boolean | Auto-scale the video. |
+| `autoAddMusic` | boolean | `IMAGE` only. We add a trending track. TikTok refuses photo posts without this or `musicSoundInfo`. |
+| `autoScale` | boolean | `IMAGE` only. Shrinks photos larger than 1080×1920, which are rejected otherwise. |
 | `uploadToDraft` | boolean | Upload as a TikTok draft instead of publishing. |
 | `musicSoundInfo` | `{ musicSoundId, musicSoundVolume?, musicSoundStart?, musicSoundEnd?, videoOriginalSoundVolume? }` | Commercial music - get a `song_clip_id` from `integrations:trigger tiktok:trending-music`. Volumes 0–100; start/end in ms. |
 
@@ -202,7 +210,7 @@ Account types are connected via Facebook or directly via Instagram (`instagramCo
 
 | Field | Type | Notes |
 |---|---|---|
-| `type` | `VIDEO` \| `SHORT` | `SHORT` = vertical ≤60s; `VIDEO` = full upload. |
+| `type` | `VIDEO` \| `SHORT` | `SHORT` = vertical or square, up to 3 min; `VIDEO` = full upload. |
 | `uploadIds` | string[] | One video. |
 | `text` | string | The video **title** (the post `--title` flag also maps here). |
 | `description` | string | Video description. |
@@ -228,7 +236,7 @@ Account types are connected via Facebook or directly via Instagram (`instagramCo
 | **`sr`** | string | Subreddit (`r/subredditName`) or `u/username`. |
 | **`text`** | string | The post title for link/text posts (Reddit's "title"). |
 | `description` | string | The body for a self post. |
-| `uploadIds` | string[] | An image or video. |
+| `uploadIds` | string[] | One image or MP4 video, or up to 10 images as a gallery if the subreddit allows it. |
 | `link` | string (URL) | Link post target. |
 | `nsfw` | boolean | Mark NSFW. |
 | `flairId` | string | Required if the subreddit requires a flair - get options with `integrations:trigger reddit:flairs --data '{"subreddit":"r/<sub>"}'`. |
@@ -272,7 +280,7 @@ Before posting, run `integrations:trigger reddit:requirements --data '{"subreddi
 | Field | Type | Notes |
 |---|---|---|
 | `text` | string | The update body. |
-| `uploadIds` | string[] | Images/videos. |
+| `uploadIds` | string[] | One image, no video. |
 | `topicType` | `STANDARD` \| `EVENT` \| `OFFER` \| `ALERT` | Post kind. |
 | `languageCode` | string | Language tag like `en` / `en-US`. |
 | `callToActionType` | `BOOK` \| `ORDER` \| `SHOP` \| `LEARN_MORE` \| `SIGN_UP` \| `CALL` | CTA button. |
@@ -311,8 +319,11 @@ Set the location up in the dashboard first; details/categories/hours are managed
 
 | Field | Type | Notes |
 |---|---|---|
-| `type` | `STORY` \| `SPOTLIGHT` | Default `STORY`. |
-| `uploadIds` | string[] | One image or video. Video: 5–300s for a Story, 5–180s for a Spotlight, ≥540×960, up to 100 MB. Images are Story-only. |
+| `type` | `STORY` \| `SAVED_STORY` \| `SPOTLIGHT` | Default `STORY`. |
+| `title` | string | Required for `SAVED_STORY`. ≤45 chars. |
+| `storyDuration` | `ONE_DAY` \| `TWO_DAYS` \| `THREE_DAYS` \| `ONE_WEEK` | `STORY` only. How long it stays visible. |
+| `link` / `linkStickerText` / `linkStickerPlacement` | string / string / object | Link sticker on a Story or Spotlight. See [Snapchat](/api-reference/platforms/snapchat#post-options). |
+| `uploadIds` | string[] | One image or video, or 1-20 for a `SAVED_STORY`. Video: 5–300s for a Story, 5–180s for a Saved Story or Spotlight, ≥540×960, MP4 up to 400 MB. Images up to 100 MB, not on a Spotlight. |
 | `text` | string | Alias for `description` (Spotlight). ≤160 chars. |
 | `description` | string | Spotlight description. ≤160 chars. |
 | `locale` | string | Spotlight locale in `en_US` form. Default `en_US`. |
@@ -326,4 +337,4 @@ Requires a Snapchat Public Profile. There is no comments API surface for Snapcha
 
 ## Media notes
 
-Images: JPG / PNG / WEBP / GIF. Video: MP4 / MOV / WEBM, up to 5 GB via the large-upload flow. [Upload media](/api-reference/upload-content) first (or let the CLI's `-m` do it), then put ids in `uploadIds` (and `carouselItems[].uploadId` / `mediaItems[].uploadId`). Large videos can take a while to process server-side after upload - a newly created post may sit in `PROCESSING` before going `POSTED`; check with `posts:get <id>`, and `posts:retry <id>` for a transient platform failure.
+Images: JPG / PNG / GIF. Video: MP4 / MOV, up to 5 GB via the large-upload flow. [Upload media](/api-reference/upload-content) first (or let the CLI's `-m` do it), then put ids in `uploadIds` (and `carouselItems[].uploadId` / `mediaItems[].uploadId`). Large videos can take a while to process server-side after upload - a newly created post may sit in `PROCESSING` before going `POSTED`; check with `posts:get <id>`, and `posts:retry <id>` for a transient platform failure.

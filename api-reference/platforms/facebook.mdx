@@ -77,7 +77,7 @@ See [Platform Limits](/api-reference/limits#facebook) for the full breakdown of 
   "teamId": "team_123",
   "title": "Facebook launch post",
   "status": "SCHEDULED",
-  "postDate": "2026-06-01T15:00:00.000Z",
+  "postDate": "2030-06-01T15:00:00.000Z",
   "socialAccountTypes": ["FACEBOOK"],
   "data": {
     "FACEBOOK": {
@@ -176,8 +176,6 @@ Search uses Meta's Page search, which only returns public Pages. Personal profil
 
 Returns public posts in which the Page is tagged, newest first: `{ items: [{ id, message, createdTime, permalinkUrl }], nextCursor }`. `nextCursor` is `null` on the last page. The author is not returned, because Facebook only shows it to the person who wrote the post.
 
-To be told about new mentions as they happen, subscribe a webhook to [`mention.received`](/api-reference/webhooks#page-mentions-payload).
-
 ---
 
 ## Analytics
@@ -194,7 +192,7 @@ For general analytics concepts (refresh rates, data retention, what "Returns 0" 
 | Metric | Description | Note |
 | :--- | :--- | :--- |
 | `impressions` | Total impressions | |
-| `impressionsUnique` | Unique users reached | Uses 28-day period to avoid overcounting |
+| `impressionsUnique` | Unique users reached | Daily unique users added up over 30 days, so the same person can count on several days |
 | `views` | Page views | |
 | `viewsUnique` | - | Returns `0` (not provided by API) |
 | `likes` | - | Returns `0` (disabled to save rate limits) |
@@ -210,7 +208,7 @@ For general analytics concepts (refresh rates, data retention, what "Returns 0" 
 | :--- | :--- | :--- |
 | `impressions` | Total impressions | |
 | `impressionsUnique` | Unique impressions | |
-| `views` | Video views | Video posts only |
+| `views` | Video views | For posts without video, the number of times the post was viewed |
 | `viewsUnique` | Unique video views | Video posts only |
 | `likes` | Total reactions | Aggregates Like, Love, Wow, Haha, Anger |
 | `comments` | Total comments | |

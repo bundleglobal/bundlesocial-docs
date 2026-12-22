@@ -79,7 +79,7 @@ Send YouTube-specific options inside `data.YOUTUBE`.
   "teamId": "team_123",
   "title": "YouTube launch video",
   "status": "SCHEDULED",
-  "postDate": "2026-06-01T15:00:00.000Z",
+  "postDate": "2030-06-01T15:00:00.000Z",
   "socialAccountTypes": ["YOUTUBE"],
   "data": {
     "YOUTUBE": {
@@ -149,7 +149,7 @@ YouTube analytics are all **Lifetime** values. There is no rolling window - ever
 YouTube raw analytics include demographics data when enabled for your organization. We query the YouTube Analytics API for each video and return age/gender breakdowns and country-level view counts. The same breakdown is also available for the whole channel in the profile raw analytics.
 
 <Note>
-Raw analytics are gated per organization (`rawYoutubeAnalyticsEnabled`). If raw analytics are disabled for your org, the extended fields below (demographics, traffic sources, monetization, etc.) are not collected - only the standard metrics remain.
+Raw analytics are off until you ask for them. [Ask us to turn them on](/api-reference/analytics#raw-analytics-data); they're included in every paid plan. Until then, the extended fields below (demographics, traffic sources, monetization, etc.) are not collected - only the standard metrics remain.
 </Note>
 
 #### Monetization

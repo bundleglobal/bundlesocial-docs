@@ -9,7 +9,7 @@ Use custom UI when you want full control over account connection screens. You ge
 
 **Endpoint:** `POST /api/v1/social-account/connect`
 
-Test it in [Swagger](https://api.bundle.social/swagger#/socialAccount/socialAccount.connect) or the [API Reference Client](/api-reference/client/socialaccount/connect).
+Test it in [Swagger](https://api.bundle.social/swagger#/socialAccount/socialAccount.connect) or the [API Reference Client](/api-reference/client/socialaccount/connect-social-account-for-team).
 
 ```json
 {
@@ -50,6 +50,8 @@ These are the available body fields for the custom flow.
 | `instagramConnectionMethod` | No | Instagram only. Use `FACEBOOK` or `INSTAGRAM`. If omitted, the Facebook login path is used. |
 | `snapchatConnectionMethod` | No | Snapchat only. `PERSONAL` (default) or `BUSINESS`. See [Snapchat connection methods](/api-reference/platforms/snapchat#connection-methods). |
 | `withBusinessScope` | No | Facebook, Instagram via Facebook, and YouTube. Adds broader Meta business scopes for Meta, or the monetary analytics scope (revenue/monetization data) for YouTube, when `true`. Defaults to `false`. |
+| `withMessagingScope` | No | Facebook and Instagram only. Also asks for the direct message permissions. Ignored until Direct Messages are turned on for your organization. See [Setup](/api-reference/direct-messages/setup). |
+| `reconnect` | No | Instagram direct OAuth only. Signs the already connected account in again without disconnecting it, so its posts and schedule stay. The user must log in with the same account. Defaults to `false`. |
 
 ### Supported Types
 

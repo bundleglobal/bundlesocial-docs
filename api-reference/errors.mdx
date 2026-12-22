@@ -17,7 +17,7 @@ Look for `errorsVerbose` in the response.
 {
   "errorsVerbose": {
     "INSTAGRAM": {
-      "code": "META:190",
+      "code": "Meta:190",
       "userFacingMessage": "Your Instagram token expired. Please reconnect.",
       "isTransient": false
     },
@@ -39,11 +39,25 @@ Look for `errorsVerbose` in the response.
 
 | Prefix | Platform |
 | :--- | :--- |
-| `META` | Instagram, Facebook, Threads |
-| `TT` | TikTok |
+| `Meta` | Instagram, Facebook, Threads |
+| `TT`, `TIKTOK` | TikTok |
+| `TTS` | TikTok Shop |
 | `LI` | LinkedIn |
 | `YT` | YouTube |
+| `TW` | X (Twitter) |
+| `SNAP` | Snapchat |
+| `PIN` | Pinterest |
+| `RD` | Reddit |
+| `MST` | Mastodon |
+| `BSKY` | Bluesky |
+| `DI` | Discord |
+| `SL` | Slack |
+| `GB` | Google Business |
+| `PUBLISH` | The publish was cut off or timed out on our side |
+| `NET` | The connection to the platform failed |
 | `HTTP` | Generic API errors |
+
+Prefixes are case-sensitive: it is `Meta:190`, not `META:190`.
 
 ## Transient vs. Non-Transient
 
@@ -68,7 +82,8 @@ Errors returned by our own endpoints (not the per-platform `errorsVerbose` of a 
 | Status | Meaning | Action |
 | :--- | :--- | :--- |
 | `400` | Invalid request (validation failed, or the platform rejected the input). | Fix the request. |
-| `401` / `403` | Missing or invalid API key, or no access to that team or resource. | Check the key and the team ID. |
+| `401` | Missing or invalid API key. | Check the key. |
+| `403` | No access to that team or feature, or a posting limit is used up. The `message` says which. | Check the team ID, your plan and your [limits](/api-reference/rate-limits). |
 | `404` | Resource not found. | Check the ID. |
 | `409` | Conflict, e.g. a post with this `referenceKey` already exists. See [Safe retries](/api-reference/examples#safe-retries-with-referencekey). | Don't retry. Fetch the existing resource. |
 | `429` | Rate limited. See [Rate Limits](/api-reference/rate-limits). | Retry after a pause. |
@@ -94,6 +109,7 @@ Some `4xx` responses also carry a machine-readable `type`. Branch on `type`, not
 | `type` | Meaning | Action |
 | :--- | :--- | :--- |
 | `RECONNECT_REQUIRED` | The account's token is no longer valid and can't be refreshed. Today returned for TikTok. | Ask the user to reconnect the account. Retrying won't help. |
+| `TIKTOK_SHOP_RECONNECT_REQUIRED` | The TikTok account works, but its TikTok Shop link is missing or expired. | Ask the user to link TikTok Shop again. |
 
 `type` is a string, and new values may be added. Treat a value you don't know like an error without a `type`.
 
@@ -1860,11 +1876,6 @@ This page is not correct - Mastodon We're sorry, but something went wrong on our
 
 
 {/* most-common-errors:end */}
-
-<Tip>
-This list is also available in CSV format for ease of use. You can download it <a href="/most-common-platform-errors.csv" download="most-common-platform-errors.csv">here</a>.
-</Tip>
-
 <Info>
 If you see a weird error code that is not here let us now. 
 </Info>
