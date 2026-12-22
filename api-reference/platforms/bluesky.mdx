@@ -11,7 +11,7 @@ Bluesky is the new decentralized challenger, built on the AT Protocol. It's grow
 
 ## Supported Content Types
 
-*   **Posts:** Text with optional media. Up to 4 files.
+*   **Posts:** Text with up to 4 images, or 1 video. Not mixed.
 *   **Text limit:** 300 characters.
 
 ## Quirks & Gotchas
@@ -28,10 +28,10 @@ Bluesky's API is young. As the platform and protocol mature, we expect more anal
 
 | Constraint | Value |
 | :--- | :--- |
-| Files | 0-4 (images and/or videos) |
+| Files | Up to 4 images, or 1 video (not mixed) |
+| Image max size | 2 MB each |
+| Video | MP4 only, max 100 MB |
 | Text | 300 characters |
-
-Bluesky has minimal media restrictions compared to other platforms. See [Platform Limits](/api-reference/limits#bluesky) for details.
 
 ### Video Upload Eligibility
 
@@ -64,7 +64,7 @@ Send Bluesky-specific options inside `data.BLUESKY`.
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `text` | `string` | Post text. Max 300 characters. |
-| `uploadIds` | `string[]` | Up to 4 uploaded media files. |
+| `uploadIds` | `string[]` | Up to 4 images, or 1 MP4 video. |
 | `tags` | `string[]` | Extra hashtags without `#`. Up to 8 tags, max 64 characters each. |
 | `labels` | `enum[]` | Self-labels: `!no-unauthenticated`, `porn`, `sexual`, `nudity`, `graphic-media`. |
 | `quoteUri` | `string` | AT-URI of a post to quote, for example `at://did.../app.bsky.feed.post/<rkey>`. |
@@ -79,7 +79,7 @@ Send Bluesky-specific options inside `data.BLUESKY`.
   "teamId": "team_123",
   "title": "Bluesky link card",
   "status": "SCHEDULED",
-  "postDate": "2026-06-01T15:00:00.000Z",
+  "postDate": "2030-06-01T15:00:00.000Z",
   "socialAccountTypes": ["BLUESKY"],
   "data": {
     "BLUESKY": {

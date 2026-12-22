@@ -23,16 +23,18 @@ pnpm add bundlesocial
 ### Quick Setup
 
 ```typescript
-import { BundleSocial } from 'bundlesocial';
+import { Bundlesocial } from 'bundlesocial';
 
-const bundle = new BundleSocial('pk_live_...');
+const bundle = new Bundlesocial('pk_live_...');
 ```
 
 ### Common Tasks
 
 #### 1. Upload a Video
 ```typescript
-const video = await fs.readFile('./cat_vibing.mp4');
+import { readFile } from 'node:fs/promises';
+
+const video = await readFile('./cat_vibing.mp4');
 const upload = await bundle.upload.uploadCreate({
   formData: {
     teamId: 'team_123',
@@ -48,7 +50,7 @@ await bundle.post.postCreate({
     teamId: 'team_123',
     title: 'Vibing cat',
     status: 'SCHEDULED',
-    postDate: '2026-12-25T10:00:00.000Z',
+    postDate: new Date(Date.now() + 60 * 60 * 1000).toISOString(), // in one hour
     socialAccountTypes: ['TIKTOK', 'YOUTUBE'],
     data: {
       TIKTOK: {
@@ -73,7 +75,7 @@ await bundle.post.postCreate({
 const event = bundle.webhooks.constructEvent(
   rawBody,
   signature,
-  process.env.WEBHOOK_SECRET
+  process.env.WEBHOOK_SECRET!
 );
 
 if (event.type === 'post.published') {

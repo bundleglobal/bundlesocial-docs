@@ -20,7 +20,7 @@ Instagram is visually demanding. The API reflects that. If you don't follow thei
 ### Aspect Ratios are Law
 Instagram is very strict here. 
 *   **Stories/Reels:** Must be **9:16** (vertical). Technically the API accepts wider ratios, but they'll look terrible.
-*   **Feed Posts:** **4:5** (vertical) or **1:1** (square) for images. Videos are more flexible.
+*   **Feed Posts:** anything between **4:5** (vertical) and **1.91:1** (landscape) for images. Videos are more flexible.
 
 <Warning>
 **Don't try to cheat.** If you upload a 16:9 (landscape) video as a Reel, it might technically "work" but it will look terrible (awkwardly cropped) or be rejected entirely. Your marketing team will not be happy. Your users' marketing teams will not be happy. Nobody will be happy.
@@ -94,7 +94,7 @@ Send Instagram-specific options inside `data.INSTAGRAM`.
   "teamId": "team_123",
   "title": "Instagram Reel launch",
   "status": "SCHEDULED",
-  "postDate": "2026-06-01T15:00:00.000Z",
+  "postDate": "2030-06-01T15:00:00.000Z",
   "socialAccountTypes": ["INSTAGRAM"],
   "data": {
     "INSTAGRAM": {
@@ -348,7 +348,7 @@ A post that was never shared to Facebook has no `crossposted_views` or `facebook
 
 ### Raw Analytics - Demographics & Audience Data
 
-Instagram provides detailed demographic data via raw analytics. Here's what the raw payload looks like when enabled for your organization:
+Instagram provides detailed demographic data via raw analytics. [Ask us to turn them on](/api-reference/analytics#raw-analytics-data); they're included in every paid plan. Here's what the raw payload looks like:
 
 ```json
 {

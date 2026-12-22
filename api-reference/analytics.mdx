@@ -53,8 +53,8 @@ To protect US from our greatest and brightest vibe code engineers doing:
 
 ```typescript
 while (true) {
-  await bundlesocial.analytics.analyticsForceRefresh({
-    teamId: team.id,
+  await bundle.analytics.analyticsForceSocialAccountAnalytics({
+    requestBody: { teamId: team.id, platformType: 'INSTAGRAM' },
   });
 }
 ```
@@ -158,6 +158,12 @@ These values usually only increase, unless the platform removes or recalculates 
 
 ## Raw Analytics Data
 
+<Note>
+**Raw analytics are off until you ask for them.** They're included in every paid plan at no extra cost. We keep them off by default because we don't want to collect data you don't need.
+
+To turn them on, [contact us](https://bundle.social/contact) with your organization ID and the platforms you want. We store raw data from that moment on, not for the past, so the first results appear after the next analytics refresh. Until then the raw endpoints return `200` with an empty `items` list.
+</Note>
+
 In addition to the parsed analytics data described above, raw analytics data is available through dedicated raw endpoints. Raw analytics contain the raw payload we store for the snapshot. Depending on the platform, this can be the original API response, a flat metric object built from platform insights, or a platform payload plus a computed summary. This includes:
 
 - Platform-specific metrics that may not be mapped to our standard schema
@@ -229,6 +235,8 @@ For exact raw payload examples, use the platform pages:
 
 ### Raw Availability By Platform
 
+What you get for each platform once raw analytics are turned on for it:
+
 | Platform | Profile raw | Post raw | Typical contents |
 | :--- | :--- | :--- | :--- |
 | Instagram | Yes | Yes | Account info, daily totals, demographics, media insights |
@@ -236,14 +244,14 @@ For exact raw payload examples, use the platform pages:
 | LinkedIn | Yes | Yes | Member/org analytics, share statistics, reaction breakdowns where available |
 | TikTok | Yes | Yes | Account metrics, audience splits, video watch and source metrics |
 | YouTube | Yes | Yes | Channel/video statistics, video demographics where available |
-| Snapchat | Optional | Optional | Public Profile, Story, and Spotlight stats when raw Snapchat analytics is enabled for the organization |
+| Snapchat | Yes | Yes | Public Profile, Story, and Spotlight stats |
 | Threads | Yes | Yes | Profile/media insights returned by Threads |
 | Pinterest | Yes | Yes | User/pin analytics and lifetime metric payloads |
 | Reddit | Limited | Limited | Listing data and engagement fields returned by Reddit |
 | Mastodon | Limited | Limited | Account/status payloads with basic engagement |
 | Bluesky | Limited | Limited | Actor/post payloads and calculated engagement inputs |
 | Google Business | Yes | No post raw | Location info, daily metrics, computed summary |
-| Twitter/X | No | No | No raw payloads; analytics are on demand only (see the X page) |
+| Twitter/X | On demand | On demand | Saved only when you force a refresh, which is billed from X credits (see the X page) |
 | Discord | No | No | Messaging platform; no analytics API |
 | Slack | No | No | Messaging platform; no analytics API |
 

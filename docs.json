@@ -38,6 +38,7 @@
               "api-reference/cli",
               "api-reference/mcp",
               "api-reference/n8n",
+              "api-reference/post-lifecycle",
               "api-reference/platform-parameters",
               {
                 "group": "Connect Social Accounts",

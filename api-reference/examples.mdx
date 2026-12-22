@@ -57,7 +57,7 @@ await fetch("https://api.bundle.social/api/v1/post", {
     teamId: "team_123",
     title: "Launch post",
     status: "SCHEDULED",
-    postDate: "2026-06-01T15:00:00.000Z",
+    postDate: new Date(Date.now() + 60 * 60 * 1000).toISOString(), // in one hour
     socialAccountTypes: ["FACEBOOK", "INSTAGRAM"],
     data: {
       FACEBOOK: {
@@ -92,7 +92,7 @@ const res = await fetch("https://api.bundle.social/api/v1/post", {
     title: "Launch post",
     referenceKey: "campaign-42-launch",
     status: "SCHEDULED",
-    postDate: "2026-06-01T15:00:00.000Z",
+    postDate: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
     socialAccountTypes: ["FACEBOOK"],
     data: {
       FACEBOOK: { type: "POST", text: "We are live." }
@@ -115,7 +115,7 @@ if (res.status === 409) {
 
 ## Fetch Raw Analytics
 
-Raw analytics return the raw payload stored for the newest analytics snapshot. Availability depends on platform.
+Raw analytics return the raw payload stored for the newest analytics snapshot. They are off until you [ask us to turn them on](/api-reference/analytics#raw-analytics-data); until then `items` is empty.
 
 ```ts
 const response = await fetch(

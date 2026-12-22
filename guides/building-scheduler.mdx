@@ -28,51 +28,20 @@ Simple? In theory. Let's go deeper.
 
 ---
 
-## Post Status Lifecycle
+## Post Statuses
 
-This is the most important thing to understand. A post is not just "scheduled" or "published". It goes through a state machine.
+A post moves through these statuses: `DRAFT` → `SCHEDULED` → `PROCESSING` → `POSTED` or `ERROR`. Show your users something for each one:
 
-```mermaid
-stateDiagram-v2
-    [*] --> DRAFT
-    [*] --> SCHEDULED
-    DRAFT --> SCHEDULED : User schedules
-    SCHEDULED --> PROCESSING : Scanner picks it up
-    PROCESSING --> POSTED : Success
-    PROCESSING --> RETRYING : Temporary failure
-    PROCESSING --> ERROR : Permanent failure
-    PROCESSING --> REVIEW : Needs platform review
-    RETRYING --> PROCESSING : Retry attempt
-    ERROR --> PROCESSING : Manual retry
-    REVIEW --> PROCESSING : Review scanner picks it up
-```
+| Status | What You Should Show |
+| :--- | :--- |
+| `DRAFT` | "Draft" - editable, not going anywhere yet. |
+| `SCHEDULED` | "Scheduled for Dec 25 at 10:00 AM" |
+| `PROCESSING`, `REVIEW` | "Publishing..." - spinner time. |
+| `RETRYING` | "Retrying..." - don't panic yet. |
+| `POSTED` | "Published" - show the permalink. |
+| `ERROR` | "Failed" - show which platform failed and why, offer a retry. |
 
-### Status Breakdown
-
-| Status | What It Means | What You Should Show |
-| :--- | :--- | :--- |
-| `DRAFT` | Saved but not scheduled. No `postDate` set (or set in the past). | "Draft" - editable, not going anywhere yet. |
-| `SCHEDULED` | Has a future `postDate`. Waiting in line. | "Scheduled for Dec 25 at 10:00 AM" |
-| `PROCESSING` | We picked it up and are actively publishing it. | "Publishing..." - spinner time. |
-| `POSTED` | Successfully published to the platform. | "Published" - show the permalink. |
-| `RETRYING` | Failed, but we're going to try again. | "Retrying..." - don't panic yet. |
-| `ERROR` | Failed after all retries. Dead. | "Failed" - show the error, offer manual retry. |
-| `REVIEW` | Platform needs to review it (mostly TikTok). | "Under Review" - patience. |
-
-### Retry Logic
-
-When a post fails to publish, we don't give up immediately:
-
-- **Max retries:** 3 attempts
-- **Backoff:** Exponential, starting at 3 minutes
-- **Between retries:** Status is set to `RETRYING`
-- **After all retries exhausted:** Status becomes `ERROR`
-
-If the error is a "review" error (common with TikTok), the post goes to `REVIEW` instead. We periodically re-check and re-attempt publishing.
-
-<Note>
-**Manual retry:** Users can retry `ERROR` posts via the API. This resets the retry counter and re-queues the post. Max 3 manual retries total - we don't want infinite loops (we've seen things).
-</Note>
+If one platform fails, the whole post is `ERROR` even when the others went live. [Post Lifecycle](/api-reference/post-lifecycle) explains that, plus retries, deleting and what counts toward your limit. Read it before you build the error screen.
 
 ---
 
@@ -91,11 +60,17 @@ Don't show an empty calendar. Nobody likes staring at a blank grid wondering if 
 Use the [Post History Import](/api-reference/import-posts) to fetch their recent posts and populate the calendar.
 
 ```typescript
-await bundlesocial.postHistoryImport.create({
-  teamId: 'team_abc',
-  socialAccountType: 'INSTAGRAM',
-  count: 50,
-  withAnalytics: true,
+import { Bundlesocial } from 'bundlesocial';
+
+const bundle = new Bundlesocial(process.env.BUNDLE_API_KEY!);
+
+await bundle.postImport.postImportCreate({
+  requestBody: {
+    teamId: 'team_abc',
+    socialAccountType: 'INSTAGRAM',
+    count: 50,
+    withAnalytics: true,
+  },
 });
 ```
 
@@ -116,9 +91,11 @@ See [Media Upload](/api-reference/upload-content) for the full guide.
 
 ```typescript
 // Simple upload example
-const upload = await bundlesocial.upload.create({
-  teamId: 'team_abc',
-  file: myImageFile,
+const upload = await bundle.upload.uploadCreate({
+  formData: {
+    teamId: 'team_abc',
+    file: myImageFile, // a File or Blob
+  },
 });
 const uploadId = upload.id; // e.g. "upload_123"
 ```
@@ -136,30 +113,32 @@ Here's where it gets interesting. You can create a post as a **draft** or **sche
 ### Schedule for the Future
 
 ```typescript
-const post = await bundlesocial.post.create({
-  teamId: 'team_abc',
-  title: "Launching something big",
-  status: "SCHEDULED",
-  socialAccountTypes: ['INSTAGRAM', 'TIKTOK'],
+const post = await bundle.post.postCreate({
+  requestBody: {
+    teamId: 'team_abc',
+    title: "Launching something big",
+    status: "SCHEDULED",
+    socialAccountTypes: ['INSTAGRAM', 'TIKTOK'],
 
-  // UTC ISO string
-  postDate: "2026-12-25T10:00:00.000Z", // UTC ISO string
+    // UTC ISO string
+    postDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // tomorrow
 
-  // Platform-specific options
-  data: {
-    INSTAGRAM: {
-      type: "REEL",
-      text: "Launching something big tomorrow. Stay tuned.",
-      uploadIds: ['upload_789']
-    },
-    TIKTOK: {
-      type: "VIDEO",
-      text: "Launching something big tomorrow. Stay tuned.",
-      uploadIds: ['upload_789'],
-      privacy: "PUBLIC_TO_EVERYONE",
-      disableComments: false,
-      disableDuet: false,
-      disableStitch: false,
+    // Platform-specific options
+    data: {
+      INSTAGRAM: {
+        type: "REEL",
+        text: "Launching something big tomorrow. Stay tuned.",
+        uploadIds: ['upload_789']
+      },
+      TIKTOK: {
+        type: "VIDEO",
+        text: "Launching something big tomorrow. Stay tuned.",
+        uploadIds: ['upload_789'],
+        privacy: "PUBLIC_TO_EVERYONE",
+        disableComments: false,
+        disableDuet: false,
+        disableStitch: false,
+      }
     }
   }
 });
@@ -171,20 +150,22 @@ const post = await bundlesocial.post.create({
 
 ### Save as Draft
 
-Set `status: "DRAFT"` and pass an empty `postDate`:
+Set `status: "DRAFT"`. `postDate` is required for drafts too, so send any valid date. Nothing is published until you schedule the post.
 
 ```typescript
-const draft = await bundlesocial.post.create({
-  teamId: 'team_abc',
-  title: "Draft idea",
-  status: "DRAFT",
-  postDate: "",
-  socialAccountTypes: ['INSTAGRAM'],
-  data: {
-    INSTAGRAM: {
-      type: "POST",
-      text: "Work in progress...",
-      uploadIds: ['upload_789']
+const draft = await bundle.post.postCreate({
+  requestBody: {
+    teamId: 'team_abc',
+    title: "Draft idea",
+    status: "DRAFT",
+    postDate: new Date().toISOString(),
+    socialAccountTypes: ['INSTAGRAM'],
+    data: {
+      INSTAGRAM: {
+        type: "POST",
+        text: "Work in progress...",
+        uploadIds: ['upload_789']
+      }
     }
   }
 });
@@ -208,7 +189,7 @@ Each platform has its own special fields in the `data` object. Here are the high
 | **Discord** | `channelId` (required), `username`, `avatarUrl` |
 | **Slack** | `channelId` (required), `username`, `avatarUrl` |
 | **Google Business** | `topicType`, `callToActionType`, `callToActionUrl`, event/offer fields |
-| **Snapchat** | `type` (`STORY` or `SPOTLIGHT`), `description`, `locale`, `skipSaveToProfile` |
+| **Snapchat** | `type` (`STORY`, `SAVED_STORY` or `SPOTLIGHT`), `description`, `locale`, `skipSaveToProfile` |
 
 Check each [platform's page](/api-reference/platforms/index) for the full list of options and their constraints.
 
@@ -221,10 +202,19 @@ Check each [platform's page](/api-reference/platforms/index) for the full list o
 Only `DRAFT` and `SCHEDULED` posts can be updated. Once a post is `PROCESSING` or beyond, it's too late.
 
 ```typescript
-await bundlesocial.post.update({
-  postId: 'post_abc',
-  text: "Updated copy. Much better.",
-  postDate: "2026-12-26T10:00:00.000Z", // Reschedule
+await bundle.post.postUpdate({
+  id: 'post_abc',
+  requestBody: {
+    postDate: tomorrowAtTen.toISOString(), // reschedule
+    data: {
+      // Send the platform's full data: it replaces what was there
+      INSTAGRAM: {
+        type: "REEL",
+        text: "Updated copy. Much better.",
+        uploadIds: ['upload_789']
+      }
+    }
+  }
 });
 ```
 
@@ -233,12 +223,10 @@ await bundlesocial.post.update({
 Soft-deletes the post. Sets status to `DELETED`.
 
 ```typescript
-await bundlesocial.post.delete({
-  postId: 'post_abc',
-});
+await bundle.post.postDelete({ id: 'post_abc' });
 ```
 
-If the post was already `POSTED`, this only deletes it from our system - it does NOT remove it from the social platform. We can't un-ring that bell.
+If the post was already `POSTED`, this only deletes it from our system, not from the social platform. If it is `PROCESSING`, deleting doesn't stop the publish. See [Deleting a post](/api-reference/post-lifecycle#deleting-a-post).
 
 ---
 
@@ -257,26 +245,29 @@ Set up a [webhook endpoint](/api-reference/webhooks) and listen for:
 
 ```typescript
 // Your webhook handler
-app.post('/webhooks/bundle', (req, res) => {
-  const event = req.body;
+app.post('/webhooks/bundle', express.raw({ type: 'application/json' }), async (req, res) => {
+  // Throws when the signature doesn't match
+  const event = bundle.webhooks.constructEvent(
+    req.body.toString('utf8'),
+    String(req.headers['x-signature'] ?? ''),
+    process.env.WEBHOOK_SECRET!,
+  );
 
-  switch (event.type) {
-    case 'post.published':
-      if (event.data.status === 'POSTED') {
-        await updatePostStatus(event.data.id, 'published');
-      } else if (event.data.status === 'ERROR') {
-        await updatePostStatus(event.data.id, 'failed');
-        await notifyUser(event.data.id, event.data.error);
-      }
-      break;
+  res.status(200).send('OK'); // answer first, then do the work
+
+  if (event.type === 'post.published') {
+    if (event.data.status === 'POSTED') {
+      await updatePostStatus(event.data.id, 'published');
+    } else {
+      await updatePostStatus(event.data.id, 'failed');
+      await notifyUser(event.data.id, event.data.errorsVerbose);
+    }
   }
-
-  res.status(200).send('OK');
 });
 ```
 
 <Note>
-**Verify webhook signatures.** Don't trust random POST requests. We sign every webhook with HMAC SHA256. See [Webhooks](/api-reference/webhooks) for the verification code.
+**Verify webhook signatures.** Don't trust random POST requests. We sign every webhook with HMAC SHA256. See [Verify the signature](/api-reference/webhooks#verify-the-signature).
 </Note>
 
 ### Option B: Polling
@@ -284,14 +275,12 @@ app.post('/webhooks/bundle', (req, res) => {
 If you can't use webhooks, you can poll the post status:
 
 ```typescript
-const post = await bundlesocial.post.get({ postId: 'post_abc' });
+const post = await bundle.post.postGet({ id: 'post_abc' });
 
 if (post.status === 'POSTED') {
   // Show success
 } else if (post.status === 'ERROR') {
-  // Show error details in post.error
-} else if (post.status === 'REVIEW') {
-  // Tell user: "Platform is reviewing your post"
+  // Show post.errorsVerbose for each platform that failed
 }
 ```
 
@@ -319,14 +308,14 @@ Want to schedule 50 posts at once? Go for it. But be smart about it.
 const posts = contentCalendar.map((item, index) => ({
   teamId: 'team_abc',
   title: item.title,
-  status: 'SCHEDULED',
+  status: 'SCHEDULED' as const,
   socialAccountTypes: item.platforms,
-  postDate: addMinutes(item.date, index * 5), // 5-minute gaps
+  postDate: addMinutes(item.date, index * 5).toISOString(), // 5-minute gaps
   data: item.data,
 }));
 
 for (const post of posts) {
-  await bundlesocial.post.create(post);
+  await bundle.post.postCreate({ requestBody: post });
 }
 ```
 
@@ -346,25 +335,20 @@ We accept `postDate` in **UTC only**. Convert on your end. Every timezone bug in
 
 ### 3. First Comment Strategy
 
-Use the Comment API to put hashtags in the first comment instead of the caption. It keeps the post clean and looks more professional.
+Put hashtags in the first comment instead of the caption. It keeps the post clean and looks more professional. Send `firstComment` when you create the post, with a text per platform:
 
 ```typescript
-await bundlesocial.comment.create({
-  teamId: 'team_abc',
-  internalPostId: post.id,
-  title: "First comment",
-  status: "SCHEDULED",
-  postDate: post.postDate,
-  socialAccountTypes: ['INSTAGRAM'],
-  data: {
-    INSTAGRAM: {
-      text: "#growth #mindset #grind #blessed"
+await bundle.post.postCreate({
+  requestBody: {
+    // ...the post itself
+    firstComment: {
+      INSTAGRAM: "#growth #mindset #grind #blessed"
     }
   }
 });
 ```
 
-Create first comments through the [Comments API](/api-reference/comments), not inside the post payload. Schedule the post first, keep the returned `post.id`, then create the comment with `internalPostId`.
+To comment on a post that already exists, use the [Comments API](/api-reference/comments).
 
 ### 4. Remember Data Retention
 
@@ -374,9 +358,9 @@ Create first comments through the [Comments API](/api-reference/comments), not i
 
 See [Data Retention](/api-reference/data-retention) for the full breakdown.
 
-### 5. Handle the REVIEW Status
+### 5. Expect TikTok To Be Slow
 
-TikTok (and occasionally other platforms) may put posts into a review state instead of publishing immediately. This is normal. Don't show it as an error - show it as "Under Review" and let us handle it. We periodically re-check and re-attempt publishing.
+TikTok can take up to 24 hours to confirm a post, and `post.published` waits for it. Show "Publishing...", not an error.
 
 ### 6. Don't Forget `madeForKids` on YouTube
 

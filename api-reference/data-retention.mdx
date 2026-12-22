@@ -19,52 +19,47 @@ After 30 days, the data is gone. Permanently. No backups. No "can you please rec
 
 ### What You Should Do
 
-If you need analytics history beyond 30 days (and you probably do if you're building dashboards or reports), set up a daily sync. Here's a battle-tested approach:
+If you need analytics history beyond 30 days (and you probably do if you're building dashboards or reports), set up a daily sync:
 
 ```typescript
-// analytics-sync.ts - Run this daily via cron
-import { CronJob } from 'cron';
+// analytics-sync.ts - run this once a day
+import { Bundlesocial } from 'bundlesocial';
 
-const syncAnalytics = async () => {
-  // 1. Fetch all teams
+const bundle = new Bundlesocial(process.env.BUNDLE_API_KEY!);
+
+export const syncAnalytics = async () => {
+  // 1. Your own list of teams, with the platforms connected to each
   const teams = await yourDatabase.teams.findAll();
 
   for (const team of teams) {
-    // 2. For each social account, fetch current analytics
-    for (const account of team.socialAccounts) {
-      const analytics = await bundlesocial.analytics.getSocialAccountAnalytics({
+    for (const platformType of team.platforms) { // e.g. 'INSTAGRAM'
+      // 2. Account analytics
+      const account = await bundle.analytics.analyticsGetSocialAccountAnalytics({
         teamId: team.id,
-        socialAccountId: account.id,
+        platformType,
       });
+      await yourDatabase.accountAnalytics.saveMany(account.items); // upsert by item.id
 
-      // 3. Store with timestamp for historical tracking
-      await yourDatabase.analyticsHistory.upsert({
-        socialAccountId: account.id,
-        date: new Date().toISOString().split('T')[0], // YYYY-MM-DD
-        ...analytics,
-        fetchedAt: new Date(),
-      });
-    }
+      // 3. Post analytics, 20 posts per call
+      const postIds = await yourDatabase.posts.findRecentIds(team.id, platformType);
 
-    // 4. Fetch post analytics too
-    const posts = await bundlesocial.analytics.getBulkPostAnalytics({
-      teamId: team.id,
-    });
+      for (let i = 0; i < postIds.length; i += 20) {
+        const { results } = await bundle.analytics.analyticsGetBulkPostAnalytics({
+          postIds: postIds.slice(i, i + 20),
+          platformType,
+        });
 
-    for (const post of posts.data) {
-      await yourDatabase.postAnalyticsHistory.upsert({
-        postId: post.id,
-        date: new Date().toISOString().split('T')[0],
-        ...post.analytics,
-        fetchedAt: new Date(),
-      });
+        for (const { postId, items, error } of results) {
+          if (error) continue; // log it: one post failing doesn't fail the rest
+          await yourDatabase.postAnalytics.saveMany(postId, items); // upsert by item.id
+        }
+      }
     }
   }
 };
-
-// Run daily at 2 AM UTC
-new CronJob('0 2 * * *', syncAnalytics, null, true, 'UTC');
 ```
+
+Each `items` array holds the snapshots we still have, so saving by `item.id` also fills the gap if a day was missed.
 
 With this running, you have full analytics history in your own database. Build dashboards, generate reports, impress clients - all without worrying about our 30-day window.
 

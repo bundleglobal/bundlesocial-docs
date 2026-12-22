@@ -54,7 +54,7 @@ Every Snap posted with a `link` gets a link sticker. `SAVED_STORY` does not supp
   "teamId": "team_123",
   "title": "Launch Story",
   "status": "SCHEDULED",
-  "postDate": "2026-07-20T15:00:00.000Z",
+  "postDate": "2030-06-20T15:00:00.000Z",
   "socialAccountTypes": ["SNAPCHAT"],
   "data": {
     "SNAPCHAT": {
@@ -72,7 +72,7 @@ Every Snap posted with a `link` gets a link sticker. `SAVED_STORY` does not supp
   "teamId": "team_123",
   "title": "Launch Spotlight",
   "status": "SCHEDULED",
-  "postDate": "2026-07-20T15:00:00.000Z",
+  "postDate": "2030-06-20T15:00:00.000Z",
   "socialAccountTypes": ["SNAPCHAT"],
   "data": {
     "SNAPCHAT": {
@@ -183,6 +183,6 @@ Snapchat returns no ID when a Story is published. The first analytics refresh, a
 - If Snapchat no longer lists the Story about 48 hours after publishing (7 days when Snapchat's Story listing keeps failing), we stop looking and set `externalData.SNAPCHAT.storyLookup` to `"NOT_FOUND"`. Such a Story gets no analytics.
 - A long video that Snapchat posts as several Snaps is read as its first Snap only.
 
-Raw Snapchat analytics can be enabled per organization. [Contact us](https://bundle.social/contact) if you need the original Snapchat stats payload alongside normalized metrics.
+Raw analytics add the original Snapchat stats payload. [Ask us to turn them on](/api-reference/analytics#raw-analytics-data); they're included in every paid plan.
 
 With raw analytics on, profile raw data also includes `demographics`: Snapchat's lifetime profile stats broken down by **age × gender** (`AGE_GENDER`) and **country** (`COUNTRY`), exactly as Snapchat returns them (each stat has a `dimension_breakdown` such as `AGE_18_24` plus `value` and `percentage_value`). These describe your viewers, not a follower list. If Snapchat doesn't return a breakdown for a profile, `demographics` is `null`.

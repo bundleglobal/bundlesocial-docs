@@ -40,6 +40,10 @@ Webhooks are how you know if a post actually went live or failed permanently. In
 | `team.deleted` | A team was deleted |
 | `post-quota.low` | Your organization has used 80% of its monthly post limit. See [Post Quota](#post-quota-payload). |
 | `post-quota.exhausted` | Your organization has used its whole monthly post limit, so new posts are rejected until the month resets. See [Post Quota](#post-quota-payload). |
+| `credit.low-balance` | Your prepaid X credit balance dropped below $10. |
+| `credit.exhausted` | Your prepaid X credits ran out, so paid X actions are refused. |
+| `comment.received` | Someone commented on a connected account's post. Needs Direct Messages or Automations. See [Automations webhooks](/api-reference/automations/webhooks). |
+| `conversation.*` | Direct message events. See [Direct Messages webhooks](/api-reference/direct-messages/webhooks). |
 | `mention.received` | Someone mentioned your Facebook Page in a post or comment. **Opt-in:** sent only to webhooks that list it in `events`. See [Page Mentions](#page-mentions-payload). |
 
 <Note>
@@ -71,7 +75,38 @@ Every webhook delivery is an HTTP POST with this shape:
 | :--- | :--- |
 | `Content-Type` | `application/json` |
 | `User-Agent` | `bundlesocial` |
-| `x-signature` | HMAC-SHA256 signature (see [Security](#security-verify-its-us)) |
+| `x-signature` | HMAC-SHA256 signature (see [Verify the signature](#verify-the-signature)) |
+
+### Verify The Signature
+
+Check `x-signature` on every request, so nobody can send you fake events. It is an HMAC-SHA256 (hex) of the **raw request body**, made with your Signing Secret. The [SDK](/api-reference/sdk) checks it for you:
+
+```ts
+import express from "express";
+import { Bundlesocial } from "bundlesocial";
+
+const app = express();
+const bundle = new Bundlesocial(process.env.BUNDLE_API_KEY!);
+
+// express.raw keeps the exact bytes we signed. express.json would break the check.
+app.post("/webhooks/bundle", express.raw({ type: "application/json" }), (req, res) => {
+  let event;
+  try {
+    event = bundle.webhooks.constructEvent(
+      req.body.toString("utf8"),
+      String(req.headers["x-signature"] ?? ""),
+      process.env.WEBHOOK_SECRET!,
+    );
+  } catch {
+    return res.status(401).end();
+  }
+
+  res.status(200).end(); // answer within 15 seconds, then do the work
+  handleEvent(event); // your code
+});
+```
+
+Not using the SDK? Here is the [same check with Node's `crypto`](/api-reference/direct-messages/webhooks#example-a-tiny-inbox-handler).
 
 ### Post Events Payload
 
@@ -295,7 +330,7 @@ We really try to deliver your webhooks. Here's how hard we try:
 | Retry schedule | 1 min, 5 min, 30 min, 2 h, 6 h after each failed attempt (about 8.6 hours in total) |
 | Concurrency | We process up to 50 deliveries simultaneously |
 
-So if your server is down for a few hours, you still get the event once it's back. After the 6th failed attempt, the event is marked as failed and we move on. We're persistent, not obsessive. A resend from the dashboard or the API starts the full schedule again.
+So if your server is down for a few hours, you still get the event once it's back. After the 6th failed attempt, the event is marked as failed and we move on. We're persistent, not obsessive. A resend from the dashboard starts the full schedule again.
 
 ### Auto-Disable (The Safety Net)
 
@@ -304,7 +339,7 @@ If your webhook endpoint goes **7 days without a single successful delivery**, w
 When this happens:
 - Your webhook is marked as **disabled** and we stop sending events to that URL
 - We send an **email to the organization owner** and create an **in-app notification** in the dashboard, both linking to the webhooks page
-- You can re-enable it from the dashboard or API, which resets the 7-day window (so a single failure right after re-enabling won't immediately disable it again)
+- You can re-enable it from the dashboard, which resets the 7-day window (so a single failure right after re-enabling won't immediately disable it again)
 - On the next successful delivery, the failure counter resets to 0
 
 <Warning>
@@ -313,7 +348,7 @@ When this happens:
 
 ### Resending Events
 
-Made a mistake in your handler? Event got lost? You can resend any webhook event from the dashboard or via the API. We'll create a fresh delivery attempt with the same payload. Events are kept for [2 days](/api-reference/data-retention#webhook-events) after delivery, so resend within that window.
+Made a mistake in your handler? Event got lost? You can resend any webhook event from the [dashboard](https://bundle.social/dashboard/organization/webhooks). There is no API endpoint for this. We'll create a fresh delivery attempt with the same payload. Events are kept for [2 days](/api-reference/data-retention#webhook-events) after delivery, so resend within that window.
 
 ---
 
@@ -412,7 +447,7 @@ When `social-account.updated` arrives with a `deleteOn`, show a "hey, reconnect 
 
 1. **Respond fast.** Return a `200` within 15 seconds. Do heavy processing asynchronously. If you take too long, we'll count it as a failure.
 2. **Be idempotent.** We might deliver the same event twice in rare cases (retries, race conditions). Deduplicate with the event `type`, `data.id`, `data.status`, and relevant timestamps.
-3. **Verify signatures.** Always. No exceptions. Even in development. See the [SDK](/api-reference/sdk) for built-in signature verification, or check the [Swagger](/api-reference/openapi) for the raw details.
+3. **Verify signatures.** Always. No exceptions. Even in development. See [Verify the signature](#verify-the-signature).
 4. **Use HTTPS on a public host.** We only send webhooks to HTTPS URLs that resolve to a public address, and we don't follow redirects. URLs on private or internal networks are refused when you save them and at every delivery. Sorry, `http://localhost` works via ngrok though.
 5. **Monitor your failures.** If your endpoint has been failing for days with no successful deliveries, fix it before the 7-day auto-disable kicks in. You'll get an email + dashboard notification when it does, but catching it sooner is better.
 

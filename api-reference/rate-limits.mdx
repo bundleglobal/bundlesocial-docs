@@ -125,7 +125,7 @@ On top of daily limits, there are monthly caps across the entire organization:
 | BUSINESS | 100,000 | 50,000 | 1,000,000 |
 
 <Note>
-**How the monthly cap is counted:** by **creation time**, in the **UTC calendar month** - i.e. when you *schedule* an item, not when it publishes. Scheduling a post for a future month still consumes the **current** month's quota. Drafts don't count; **failed or deleted items still count** (deleting doesn't refund). The window resets on the 1st of each month (UTC).
+**How the monthly cap is counted:** by **creation time**, in the **UTC calendar month** - i.e. when you *schedule* an item, not when it publishes. Scheduling a post for a future month still consumes the **current** month's quota. One post counts once, however many platforms it goes to. Drafts don't count, and neither does a scheduled post you delete before we try to publish it. Posts that were published or failed count, even if you delete them later. The window resets on the 1st of each month (UTC). See [the full list](/api-reference/post-lifecycle#what-counts-toward-your-monthly-limit).
 </Note>
 
 ### Monthly messages and automation runs (per account)

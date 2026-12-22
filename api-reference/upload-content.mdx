@@ -215,10 +215,10 @@ Register media by passing a **public HTTP(S) URL** instead of uploading the byte
 
 | Detail | Value |
 | :--- | :--- |
-| Max size | **1 GB** |
-| Download timeout | **60 seconds** |
-| Best for | Small / medium files (typical short-form / feed content) |
-| Not for | Large videos - we fetch the file server-side and cap it at **1 GB / 60 s**. For bigger files, upload the bytes yourself with [Multipart Upload](#method-1-multipart-upload-the-pro-way). |
+| Max size | The same as any upload: 5 GB for video, 25 MB for images, 100 MB for PDF |
+| Timeout | The import fails if the server sends no data for **60 seconds** |
+| Best for | Files that are already online |
+| Not for | Very large videos on a slow server. A dropped download starts from zero, so use [Multipart Upload](#method-1-multipart-upload-the-pro-way) for those. |
 
 The response is the upload itself. Use `id` in `uploadIds`, and `url` wherever a field expects a hosted media URL, such as a TikTok `thumbnail`:
 
@@ -233,10 +233,6 @@ The response is the upload itself. Use `id` in `uploadIds`, and `url` wherever a
 }
 ```
 
-<Note>
-The **1 GB / 60 s** limit applies only to URL imports, because we download the file for you. Uploads where you send the bytes stream straight to storage and allow up to your full video limit.
-</Note>
-
 ---
 
 ## Supported Formats & Limits
@@ -244,11 +240,11 @@ The **1 GB / 60 s** limit applies only to URL imports, because we download the f
 | Type | Formats | Max Size |
 | :--- | :--- | :--- |
 | **Images** | JPG, PNG, GIF | 25 MB |
-| **Videos** | MP4, MOV | Platform-dependent (see [Limits](/api-reference/limits)) |
+| **Videos** | MP4, MOV (some platforms take [MP4 only](/api-reference/limits#file-formats)) | Platform-dependent (see [Limits](/api-reference/limits)) |
 | **Documents** | PDF | 100 MB |
 
 <Note>
-The default video ceiling is **5 GB** per file - [talk to us](https://bundle.social/contact) if you need more, which is granted per organization and only applies to Multipart Upload. The max video size also depends on the platform you're posting to: TikTok allows up to 1 GB, YouTube up to 5 GB, while Discord caps at 10 MB. Check [Platform Limits](/api-reference/limits) for the exact numbers per platform.
+The default video ceiling is **5 GB** per file - [talk to us](https://bundle.social/contact) if you need more, which is granted per organization and only applies to Multipart Upload. The max video size also depends on the platform you're posting to: TikTok allows up to 1 GB, YouTube up to 5 GB, while Discord caps at 25 MB. Check [Platform Limits](/api-reference/limits) for the exact numbers per platform.
 </Note>
 
 <Info>

@@ -1,67 +1,104 @@
 ---
 title: FAQ
-description: "Frequently asked questions about bundle.social. How to get started, connect accounts, schedule posts, what counts toward limits, and how billing works."
+description: "Frequently asked questions about bundle.social: plans and trial, what counts as a post, connecting accounts, branding, analytics, billing, and data protection."
 icon: question
 keywords: ["social media api faq", "social media api help", "social media api questions"]
 "og:title": "bundle.social FAQ - Frequently Asked Questions"
-"og:description": "Find answers to common questions about bundle.social. Learn how to get started, connect accounts, schedule posts, and more."
+"og:description": "Find answers to common questions about bundle.social: plans, post limits, connecting accounts, branding, analytics, and billing."
 ---
 
+## Getting Started
+
 <AccordionGroup>
-  <Accordion
-    title="What is the purpose of bundle.social?"
-  >
-    bundle.social is a platform and API that allows you to manage yours and your clients' social media accounts in one place. 
-    You can schedule posts, view analytics, and more.
+  <Accordion title="How do I start?">
+    Create an account, create a team, and connect your social accounts to it. Then post from the [dashboard](/knowledge/posts/create-first-post) or through the [API](/api-reference/introduction).
   </Accordion>
-  <Accordion
-    title="How do I get started with bundle.social?"
-  >
-    To get started with bundle.social, you need to create an account. 
-    Once you have an account, create a team and then connect your social media accounts and start using the platform.
+  <Accordion title="Where do I find my organization ID?">
+    At the bottom of [Organization settings](https://bundle.social/dashboard/organization/settings), with a copy button. In the API it's the `id` returned by `GET /api/v1/organization`. Include it whenever you write to us.
   </Accordion>
-  <Accordion
-    title="How do I connect my social media accounts to bundle.social?"
-    >
-    ### Platform
-    To connect your social media accounts to bundle.social, go to the "Social Accounts" page and click on the "Connect" button. 
-    You will be prompted to log in to your social media account and authorize bundle.social to access your account with the required permissions.
-    Get more info here: [Connect Social Accounts](/knowledge/social-accounts/index)
+  <Accordion title="I'm building an app for my own customers. How should I set it up?">
+    Create one team per customer. A team holds one account per platform, and its posts, comments and analytics stay separate from other teams. You can charge your customers for your product.
 
-    ### API
-    Get more info here: [Connect Social Accounts via API](/api-reference/connect-social-accounts)
+    See [Organizations vs Teams](/api-reference/introduction#organizations-vs-teams).
   </Accordion>
-  <Accordion
-    title="How do I schedule a post on bundle.social?"
-    >
-    ### Platform
-    To schedule a post on bundle.social, go to the "Posts" page and click on the "+" button. 
-    You can then select the social media accounts you want to post to, enter the content of the post, and set the date and time you want the post to be published.
+  <Accordion title="Can I invite other people to my team?">
+    Not yet. A team is a group of social accounts, not a group of people. Developers can work with an [API key](/api-reference/introduction) instead.
+  </Accordion>
+</AccordionGroup>
 
-    Get more info here: [Create a post](/knowledge/posts/create-first-post)
+## Plans And Limits
 
-    ### API
-    Get more info here: [Create a post via API/SDK](/api-reference/sdk#create-a-post)
+<AccordionGroup>
+  <Accordion title="Is there a free plan?">
+    Yes. It includes the API, 20 posts a month and up to 3 teams. Analytics, direct messages and automations need a paid plan. See [pricing](https://bundle.social/pricing).
   </Accordion>
-  <Accordion
-    title="Is bundle.social free?"
-    >
-    Yes, bundle.social has a free, but limited plan. If you need more features, you can upgrade to a paid plan.
+  <Accordion title="How does the trial work?">
+    Pro starts with a 14-day trial with the same features as paid Pro. When it ends, it becomes a paid subscription on the card you added, and your scheduled posts stay. If you cancel before then, you move to the Free plan.
   </Accordion>
-  <Accordion
-    title="How do I upgrade to a paid plan on bundle.social?"
-    >
-    To upgrade to a paid plan on bundle.social, go to the "Billing" page and click on the "Upgrade" button. 
-    You will be prompted first to setup your billing information and then to select the plan you want to upgrade to.
+  <Accordion title="If I publish one post to five platforms, how many posts is that?">
+    One. See [what counts toward your limit](/api-reference/post-lifecycle#what-counts-toward-your-monthly-limit).
   </Accordion>
-  <Accordion
-    title="How do I cancel my subscription on bundle.social?"
-    >
-    To cancel your subscription on bundle.social, go to the "Billing" page and click on "X" button.
+  <Accordion title="What happens when I reach my monthly limit?">
+    New posts are refused with `403` until the 1st of the next month (UTC). Posts you already scheduled still go out, and there are no overage charges. The [`post-quota.low` webhook](/api-reference/webhooks#post-quota-payload) warns you at 80%.
   </Accordion>
-  <Accordion
-    title="How do I contact support on bundle.social?"
-    >
-    Go to [Help page](https://bundle.social/) and click on the blue circle button in the bottom right corner.
+  <Accordion title="Do I pay per connected account or team?">
+    No. Paid plans have no limit on accounts or teams.
+  </Accordion>
+  <Accordion title="What are X credits? Do I need them?">
+    Only if you use X (Twitter). X charges for its API, so X actions are paid from a prepaid balance. See [X billing](/api-reference/platforms/twitter#billing).
+  </Accordion>
+</AccordionGroup>
+
+## Connecting Accounts
+
+<AccordionGroup>
+  <Accordion title="How do my users connect their accounts?">
+    Send them a link to our [hosted page](/api-reference/connect-social-accounts/hosted-flow), or build [your own screen](/api-reference/connect-social-accounts/custom-ui-flow). To connect your own accounts in the dashboard, see [Social Accounts](/knowledge/social-accounts/index).
+  </Accordion>
+  <Accordion title="Can I use my own branding?">
+    Partly. The hosted page can show your logo and hide the "powered by" note. The permission screens of Meta, TikTok and the other platforms show bundle.social, because access goes through our approved apps.
+  </Accordion>
+  <Accordion title="Can I use my own Meta or TikTok app, or my own domain?">
+    No. All connections go through bundle.social's apps, and the hosted page runs on bundle.social. If you build your own screen, users go straight from your app to the platform's permission screen.
+  </Accordion>
+  <Accordion title="Can I post to a personal Facebook profile?">
+    No, only to Facebook Pages. Instagram needs a Business or Creator account.
+  </Accordion>
+</AccordionGroup>
+
+## Publishing And Analytics
+
+<AccordionGroup>
+  <Accordion title="My post failed on one platform. Will a retry publish it twice on the others?">
+    No. A retry goes only to the platforms that failed. See [Retrying a failed post](/api-reference/post-lifecycle#retrying-a-failed-post).
+  </Accordion>
+  <Accordion title="Can I cancel a post?">
+    Yes, while it is a draft or scheduled. Once publishing has started, deleting the post doesn't stop it. See [Deleting a post](/api-reference/post-lifecycle#deleting-a-post).
+  </Accordion>
+  <Accordion title="Why are my raw analytics empty?">
+    Raw analytics are off until you ask for them, because we don't want to collect data you don't need. They're included in every paid plan. See [how to turn them on](/api-reference/analytics#raw-analytics-data).
+  </Accordion>
+  <Accordion title="How do I get direct messages and automations?">
+    They're part of the paid plans, and we turn them on when you ask. [Contact us](https://bundle.social/contact) with your organization ID and the platforms you need. See [Direct Messages](/api-reference/direct-messages) and [Automations](/api-reference/automations).
+  </Accordion>
+  <Accordion title="How long do you keep my data?">
+    Analytics are kept for 30 days, so save them on your side if you need more. See [Data Retention](/api-reference/data-retention) for everything else.
+  </Accordion>
+</AccordionGroup>
+
+## Billing And Privacy
+
+<AccordionGroup>
+  <Accordion title="Where are my invoices?">
+    In [Billing](https://bundle.social/dashboard/organization/billing), under **Payments & invoices**. You can download each one as a PDF.
+  </Accordion>
+  <Accordion title="How do I change my card or cancel?">
+    Open [Billing](https://bundle.social/dashboard/organization/billing) and click **Manage payment info**. If you can't find what you need there, [contact us](https://bundle.social/contact).
+  </Accordion>
+  <Accordion title="Where is my data stored? Can I get a DPA?">
+    Our servers and databases are in Germany. The [trust page](https://bundle.social/trust) lists our subprocessors and security measures. [Contact us](https://bundle.social/contact) to get our Data Processing Agreement.
+  </Accordion>
+  <Accordion title="How do I contact support?">
+    Use the chat on [bundle.social](https://bundle.social) or the [contact page](https://bundle.social/contact). Include your organization ID, and the post ID if it's about a post.
   </Accordion>
 </AccordionGroup>
