@@ -7,7 +7,7 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
 <Update label="2026-12-22">
-**TikTok photo posts work again with `autoAddMusic`:** since December 18, TikTok refuses photo posts that don't name a music track (`TT:40002`). With `autoAddMusic: true` we now pick a trending track from TikTok's Commercial Music Library for you. You can also choose one yourself with `musicSoundInfo`. A photo post with neither is still refused by TikTok. See [TikTok](/api-reference/platforms/tiktok#music--copyright).
+**TikTok photo posts work again with `autoAddMusic`:** since December 18, TikTok refuses photo posts that don't name a music track (`TT:40002`). With `autoAddMusic: true` we now pick a trending track from TikTok's Commercial Music Library for you. You can also choose one yourself with `musicSoundInfo`. A photo post with neither is still refused by TikTok. See [TikTok](/api-reference/platforms/tiktok#music-&-copyright).
 
 **Instagram carousels with video fail less often:** when Instagram can't process one video slide, we now send only that slide again (up to 2 more times) instead of the whole carousel. If it still fails, `errorsVerbose.INSTAGRAM` says which slide.
 
@@ -129,9 +129,9 @@ keywords: ["product updates", "new features", "release notes", "social media api
 <Update label="2026-12-02">
 **Webhook retries over hours, not seconds:** a failed delivery is retried 5 times, 1 min, 5 min, 30 min, 2 h and 6 h after each failed attempt, so an endpoint that is down for a few hours still gets the event. It used to be 3 attempts within about 90 seconds. A resend starts the full schedule again. See [Webhooks](/api-reference/webhooks).
 
-**Facebook Page mentions:** the new `mention.received` webhook fires when someone mentions a connected Facebook Page in a post or comment. It is opt-in: add it to the webhook's `events`, since webhooks without an event filter don't receive it. Available with Meta inbox and automations access. See [Page Mentions Payload](/api-reference/webhooks#page-mentions-payload).
+**Facebook Page mentions:** the new `mention.received` webhook fires when someone mentions a connected Facebook Page in a post or comment. It is not sent by default. Available with Meta inbox and automations access. See [Page Mentions Payload](/api-reference/webhooks#page-mentions-payload).
 
-**Tagged posts:** `GET /api/v1/misc/facebook/tagged-posts` lists public posts the Page is tagged in, and `GET /api/v1/misc/instagram/tagged-media` lists public media the Instagram account is tagged in. Both are paginated with `limit` and `cursor`. See [Facebook](/api-reference/platforms/facebook#posts-your-page-is-tagged-in) and [Instagram](/api-reference/platforms/instagram#get-misc-instagram-tagged-media).
+**Tagged posts:** `GET /api/v1/misc/facebook/tagged-posts` lists public posts the Page is tagged in, and `GET /api/v1/misc/instagram/tagged-media` lists public media the Instagram account is tagged in. Both are paginated with `limit` and `cursor`. See [Facebook](/api-reference/platforms/facebook#posts-your-page-is-tagged-in) and [Instagram](/api-reference/platforms/instagram#get-/misc/instagram/tagged-media).
 
 **Snapchat link stickers:** `data.SNAPCHAT.link` adds a link sticker to a Story or Spotlight, with optional `linkStickerText` and `linkStickerPlacement`. See [Post Options](/api-reference/platforms/snapchat#post-options).
 
@@ -179,7 +179,7 @@ keywords: ["product updates", "new features", "release notes", "social media api
 
 **YouTube embedding:** `data.YOUTUBE.embeddable` sets whether other websites can embed the video. Leave it out to keep YouTube's default. It also works in `PATCH /api/v1/misc/youtube/video` and as `youtubeEmbeddable` in CSV imports. Editing a published video no longer resets its privacy, embedding, license, stats visibility or scheduled `publishAt`. See [Post Options](/api-reference/platforms/youtube#post-options).
 
-**Delete published Instagram posts:** `DELETE /api/v1/misc/instagram/post` with `{ teamId, postId }` deletes the post on Instagram. It works for accounts connected with Facebook Login and needs a permission Meta hasn't approved for us yet, so it's enabled per organization on request; others get `403`. Accounts have to reconnect once to grant the new permission. See [Delete a Published Post](/api-reference/platforms/instagram#delete-misc-instagram-post).
+**Delete published Instagram posts:** `DELETE /api/v1/misc/instagram/post` with `{ teamId, postId }` deletes the post on Instagram. It works for accounts connected with Facebook Login and needs a permission Meta hasn't approved for us yet, so it's enabled per organization on request; others get `403`. Accounts have to reconnect once to grant the new permission. See [Delete a Published Post](/api-reference/platforms/instagram#delete-/misc/instagram/post).
 
 **Snapchat post history import:** `socialAccountType: "SNAPCHAT"` imports the Public Profile's Spotlights, including ones posted in the Snapchat app, as `VIDEO` posts with the video link in `extraData.media[]`. See [Import Post History](/api-reference/import-posts#snapchat).
 

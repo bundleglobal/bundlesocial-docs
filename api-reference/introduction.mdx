@@ -28,7 +28,7 @@ To make a request, add the `x-api-key` header with your key.
 
 ### Authorization Scheme
 
-All endpoints are protected. If you don't send the key, you get a `401 Unauthorized`. If you send a bad key, you get a `403 Forbidden`.
+All endpoints are protected. A missing or wrong key gets `401 Unauthorized`. `403 Forbidden` means the key is fine, but it can't do this: for example the team belongs to another organization, or your plan doesn't include the feature.
 
 ```json
 "security": [
@@ -96,7 +96,7 @@ GET /api/v1/team?offset=0&limit=50
 
 It returns `{ items, total }`, so it works the same whether you have 3 teams or 30,000. Add `search` to filter by name.
 
-Every list endpoint pages the same way: `limit` from 1 to 1000 (`0` or empty means the endpoint's default) and `offset` to skip ahead. A `limit` above 1000 returns `400`, so page with `offset` to fetch more.
+Most list endpoints page the same way: `limit` from 1 to 1000 (`0` or empty means the endpoint's default) and `offset` to skip ahead. A `limit` above 1000 returns `400`, so page with `offset` to fetch more. A few use `page` instead: bulk post analytics, accounts waiting to be deleted, and import usage. The endpoint reference shows which one applies.
 
 <Note>
 `GET /api/v1/organization` no longer returns a `teams` array (removed on November 23, 2026). Use `GET /api/v1/team`.

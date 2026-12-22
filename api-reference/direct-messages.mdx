@@ -134,7 +134,7 @@ Like `platform`, treat unknown `source` values gracefully.
 
 ### The 24-Hour Rule
 
-This is the one rule you really need to know. **Meta only lets a business send a free-form message within 24 hours of the participant's last message.** After that, the conversation is read-only until the person writes again.
+This is the one rule you really need to know. **Meta only lets a business send a free-form message within 24 hours of the participant's last message.** After that, you can't answer through the API or automations until the person writes again. A person answering by hand in the bundle.social dashboard has 7 days.
 
 - `platformData.lastInboundAt` tells you when the participant last wrote. Use it to show "you can reply for another 3h" in your UI.
 - `platformData.canReply: false` means the conversation was opened by a private reply and the person hasn't answered yet. You have to wait for them.
@@ -203,7 +203,7 @@ Up to 30 days. We only have messages that arrived after you enabled messaging on
 
 ### "Can I message someone after 24 hours?"
 
-Not with a regular message. Once the participant writes again, the window reopens for another 24 hours.
+Not through the API. Once the participant writes again, the window reopens for another 24 hours. In the bundle.social dashboard, a person can answer by hand for up to 7 days after the participant's last message.
 
 ### "Do messages from the Instagram app show up too?"
 

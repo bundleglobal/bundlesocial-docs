@@ -326,7 +326,7 @@ Available actions depend on the platform and the permissions reported in `platfo
 | LinkedIn, Mastodon | `DELETE`, `LIKE`, `UNLIKE` |
 | YouTube, Reddit | `DELETE`, `APPROVE`, `REJECT` |
 | TikTok | `DELETE`, `HIDE`, `UNHIDE`, `LIKE`, `UNLIKE` |
-| Bluesky | `DELETE` |
+| Bluesky, X | `DELETE` |
 | Threads | No fetched-comment actions |
 
 Check `platformData.canDelete`, `canHide`, `canLike`, and `canModerate` before showing controls. The platform can still reject an action if the connected account does not own or moderate the target comment.
@@ -411,7 +411,6 @@ Because parent mapping from platform was not returned in this fetch window. Show
 
 No. Comment import is pull-based. You trigger it and then fetch results.
 
-### "Will you have webhooks for this?"
+### "Is there a webhook for new comments?"
 
-For live comment nortification? No, kinda not our limitation.
-For import status, yes in the future.
+Yes, [`comment.received`](/api-reference/automations/webhooks) for Instagram, Facebook and TikTok, once Direct Messages or Automations are turned on for your organization. There is no webhook for the status of an import.

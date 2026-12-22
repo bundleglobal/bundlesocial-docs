@@ -31,6 +31,19 @@ All three layers are enforced simultaneously. For sustained traffic, the **minut
 Because limits are per endpoint, heavy traffic on `POST /post` does not consume the same bucket as `GET /analytics` for the same tracker.
 </Note>
 
+### Rate Limit Headers
+
+Every response tells you how much is left, separately for each layer:
+
+| Header | Meaning |
+| :--- | :--- |
+| `X-RateLimit-Limit-<layer>` | Requests allowed in the window. |
+| `X-RateLimit-Remaining-<layer>` | Requests left in the window. |
+| `X-RateLimit-Reset-<layer>` | Seconds until the window resets. |
+| `Retry-After-<layer>` | Only on a `429`: seconds to wait. |
+
+`<layer>` is `burst`, `short` or `minute`, for example `X-RateLimit-Remaining-minute: 1999`. There is no plain `Retry-After` header.
+
 <Warning>
 **Easy there, cowboy.** If you hit any of these limits, you'll get a `429 Too Many Requests`. Take a breath, wait a moment, and try again. We're not going anywhere.
 </Warning>
@@ -52,7 +65,7 @@ When you pick a page, channel or location after signing in, the account id is th
 | FACEBOOK  | 10 | 50 | 100 |
 | INSTAGRAM  | 10 | 50 | 100 |
 | LINKEDIN  | 10 | 18 | 24 |
-| YOUTUBE  | 10 | 10 | 15 |
+| YOUTUBE  | 0 | 10 | 15 |
 | TIKTOK  | 5 | 10 | 15 |
 | THREADS  | 10 | 200 | 250 |
 | PINTEREST  | 10 | 24 | 36 |

@@ -40,15 +40,19 @@ Webhooks are how you know if a post actually went live or failed permanently. In
 | `team.deleted` | A team was deleted |
 | `post-quota.low` | Your organization has used 80% of its monthly post limit. See [Post Quota](#post-quota-payload). |
 | `post-quota.exhausted` | Your organization has used its whole monthly post limit, so new posts are rejected until the month resets. See [Post Quota](#post-quota-payload). |
-| `credit.low-balance` | Your prepaid X credit balance dropped below $10. |
+| `credit.low-balance` | Your prepaid X credit balance dropped below \$10. |
 | `credit.exhausted` | Your prepaid X credits ran out, so paid X actions are refused. |
 | `comment.received` | Someone commented on a connected account's post. Needs Direct Messages or Automations. See [Automations webhooks](/api-reference/automations/webhooks). |
 | `conversation.*` | Direct message events. See [Direct Messages webhooks](/api-reference/direct-messages/webhooks). |
-| `mention.received` | Someone mentioned your Facebook Page in a post or comment. **Opt-in:** sent only to webhooks that list it in `events`. See [Page Mentions](#page-mentions-payload). |
+| `mention.received` | Someone mentioned your Facebook Page in a post or comment. Not sent by default. See [Page Mentions](#page-mentions-payload). |
 
 <Note>
 `team.updated` also fires when a social account is added to or removed from a team - so you don't need to listen to social account events separately if you're already tracking teams.
 </Note>
+
+<Warning>
+**Accept events you don't know.** We add new event types over time, and they arrive at the same URL. Answer `2xx` to every event with a valid signature, and ignore the types you don't use. If you answer with an error, we retry, and an endpoint without a single successful delivery for 7 days gets disabled.
+</Warning>
 
 <Tip>
 Every payload is also in our [OpenAPI document](/api-reference/openapi): `WebhookEvent` is the union of all events, and each event has its own schema (for example `WebhookEventPostPublished`). Generate types for your webhook handler from it.
@@ -198,7 +202,7 @@ It's sent once per post. `externallyDeletedAt` never changes after that, and the
 
 ### Page Mentions Payload
 
-`mention.received` fires when someone mentions a connected Facebook Page in a post or a comment. It is opt-in: a webhook without an event filter does not receive it, so add `mention.received` to the webhook's `events` to get it.
+`mention.received` fires when someone mentions a connected Facebook Page in a post or a comment. It is not sent by default.
 
 ```json
 {
@@ -397,8 +401,8 @@ When we detect a disconnection, the webhook includes a `socialAction` object wit
         "attemptNumber": 3,
         "attemptsTotal": 3,
         "scheduledForDeletion": true,
-        "deleteAccountAfter": 6,
-        "deleteOn": "2026-02-20T20:30:00.000Z"
+        "deleteAccountAfter": 48,
+        "deleteOn": "2026-02-22T14:30:00.000Z"
       }
     }
   }

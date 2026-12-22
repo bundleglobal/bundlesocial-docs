@@ -58,6 +58,9 @@ Redirect the user to `url`.
 | `forceBrowserOAuth` | No | Instagram direct OAuth only. Instagram asks for a fresh login instead of reusing the account already logged in on that browser. In the hosted portal it applies only on iPhone/iPad. Defaults to `false`. See [forceBrowserOAuth](/api-reference/connect-social-accounts/oauth-options#forcebrowseroauth). |
 | `instagramConnectionMethod` | No | Instagram only. Use `FACEBOOK` or `INSTAGRAM` to preselect the hosted portal connection method. |
 | `withBusinessScope` | No | Facebook, Instagram via Facebook, and YouTube. When provided, the hosted page skips the business vs standard scope chooser and uses your value. For YouTube it adds the monetary analytics scope that enables revenue/monetization data. |
+| `snapchatConnectionMethod` | No | Snapchat only. `PERSONAL` or `BUSINESS`. Leave it out to let the user choose. |
+| `withMessagingScope` | No | Facebook and Instagram only. Also asks for the direct message permissions. Ignored until Direct Messages are turned on for your organization. See [Setup](/api-reference/direct-messages/setup). |
+| `tiktokShop` | No | **Coming soon.** TikTok only. After TikTok is connected, the page also offers to link TikTok Shop. See [TikTok Shop](/api-reference/platforms/tiktok-shop). |
 | `expiresIn` | No | Link lifetime in minutes. Min `5`, max `2880` (48 hours). Defaults to `10`. |
 
 <Warning>
@@ -100,6 +103,12 @@ For Facebook and Instagram via Facebook, tell users to select **all Pages and In
 | `ru` | Russian |
 | `tr` | Turkish |
 | `zh` | Chinese |
+| `da` | Danish |
+| `no` | Norwegian |
+| `th` | Thai |
+| `ko` | Korean |
+| `he` | Hebrew |
+| `ar` | Arabic |
 
 ---
 

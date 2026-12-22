@@ -52,7 +52,7 @@ See [Platform Limits](/api-reference/limits#instagram) for the full breakdown of
 
 | Field | Limit |
 | :--- | :--- |
-| `text` | Max 2,000 characters |
+| `text` | Max 2,200 characters |
 | `collaborators` | Max 3 usernames, each max 30 chars |
 | `tagged` | Max 20 users per media, username max 30 chars |
 | `carouselItems` | Max 20 items |
@@ -72,7 +72,7 @@ Send Instagram-specific options inside `data.INSTAGRAM`.
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `type` | `enum` | `POST`, `REEL`, or `STORY`. Default: `POST`. |
-| `text` | `string` | Caption. Max 2,000 characters. |
+| `text` | `string` | Caption. Max 2,200 characters. |
 | `uploadIds` | `string[]` | Uploaded media IDs. Posts support 1-20 files, Reels and Stories require 1 file. |
 | `altText` | `string` | Accessibility text for a single image post. |
 | `thumbnailOffset` | `number` | Video cover frame offset in milliseconds. |
@@ -210,10 +210,10 @@ Meta's public Page search does not find every place. If the location you need is
 - Supported in single image, reel/single-video flow, and carousel parent container.
 
 #### `shareToFeed`
-- Accepted only for reel-like payloads:
+- Used only for Reels:
   - `type = REEL`, or
   - `type = POST` with exactly one video upload.
-- Rejected for image posts, carousels, and stories (`400`).
+- Ignored for image posts, carousels and Stories.
 
 #### Person tags (`tagged`)
 - Reel/single-video: provide usernames only (no `x`/`y` coordinates).
@@ -311,7 +311,7 @@ For general analytics concepts (refresh rates, data retention, what "Returns 0" 
 | Metric | Description | Note |
 | :--- | :--- | :--- |
 | `impressions` | Total times profile content was shown | |
-| `impressionsUnique` | Unique accounts that saw content | Called "Reach" by Instagram |
+| `impressionsUnique` | - | Same as `impressions`. Reach is only in the raw analytics |
 | `views` | Profile views | |
 | `viewsUnique` | - | Returns `0` (not provided by API) |
 | `likes` | Total likes | |
@@ -327,11 +327,11 @@ For general analytics concepts (refresh rates, data retention, what "Returns 0" 
 | :--- | :--- | :--- |
 | `impressions` | Total views | Called "views" in Instagram API |
 | `impressionsUnique` | Unique accounts reached | Called "reach" in Instagram API |
-| `views` | Video plays | Videos/Reels only |
+| `views` | Total views | Same as `impressions` |
 | `viewsUnique` | - | Returns `0` (not provided by API) |
 | `likes` | Total likes | |
 | `comments` | Total comments | |
-| `shares` | Total shares | Reels only |
+| `shares` | Total shares | |
 | `saves` | Total saves | |
 
 #### Facebook views in raw post analytics

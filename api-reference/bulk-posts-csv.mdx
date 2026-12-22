@@ -225,10 +225,10 @@ https://cdn.example.com/1.jpg#https://cdn.example.com/2.jpg
 
 | Platform | Columns |
 | :--- | :--- |
-| Facebook | `facebookType`, `facebookText`, `facebookLink`, `facebookThumbnail`, `facebookMediaTitle`, `facebookNativeScheduleTime` |
+| Facebook | `facebookType`, `facebookText`, `facebookLink`, `facebookThumbnail`, `facebookMediaTitle`, `facebookNativeScheduleTime`, `facebookTextFormatPresetId` |
 | Instagram | `instagramType`, `instagramText`, `instagramThumbnailOffset`, `instagramThumbnail`, `instagramShareToFeed`, `instagramCollaborators`, `instagramAutoFitImage`, `instagramAutoCropImage`, `instagramTagged`, `instagramCarouselItems`, `instagramLocationId`, `instagramTrialParamsGraduationStrategy`, `instagramMusicSoundId`, `instagramMusicSoundVolume`, `instagramVideoOriginalSoundVolume` |
 | TikTok | `tiktokType`, `tiktokText`, `tiktokThumbnail`, `tiktokPrivacy`, `tiktokIsBrandContent`, `tiktokIsOrganicBrandContent`, `tiktokDisableComments`, `tiktokDisableDuet`, `tiktokDisableStitch`, `tiktokThumbnailOffset`, `tiktokIsAiGenerated`, `tiktokAutoAddMusic`, `tiktokAutoScale`, `tiktokUploadToDraft`, `tiktokPhotoCoverIndex`, `tiktokMusicSoundId`, `tiktokMusicSoundVolume`, `tiktokMusicSoundStart`, `tiktokMusicSoundEnd`, `tiktokVideoOriginalSoundVolume` |
-| YouTube | `youtubeType`, `youtubeTitle`, `youtubeDescription`, `youtubeThumbnail`, `youtubePrivacy`, `youtubeMadeForKids`, `youtubeContainsSyntheticMedia`, `youtubeHasPaidProductPlacement` |
+| YouTube | `youtubeType`, `youtubeTitle`, `youtubeDescription`, `youtubeThumbnail`, `youtubePrivacy`, `youtubeMadeForKids`, `youtubeContainsSyntheticMedia`, `youtubeHasPaidProductPlacement`, `youtubeEmbeddable` |
 | LinkedIn | `linkedinText`, `linkedinLink`, `linkedinThumbnail`, `linkedinMediaTitle`, `linkedinPrivacy`, `linkedinHideFromFeed`, `linkedinDisableReshare` |
 | Pinterest | `pinterestBoardName`, `pinterestTitle`, `pinterestDescription`, `pinterestLink`, `pinterestThumbnail`, `pinterestAltText`, `pinterestNote`, `pinterestDominantColor` |
 | Reddit | `redditSubreddit`, `redditText`, `redditDescription`, `redditLink`, `redditNsfw`, `redditFlairId` |
@@ -239,7 +239,11 @@ https://cdn.example.com/1.jpg#https://cdn.example.com/2.jpg
 | Discord | `discordChannelId`, `discordText`, `discordUsername`, `discordAvatarUrl` |
 | Slack | `slackChannelId`, `slackText`, `slackUsername`, `slackAvatarUrl` |
 | Google Business | `googleBusinessText`, `googleBusinessTopicType`, `googleBusinessLanguageCode`, `googleBusinessCallToActionType`, `googleBusinessCallToActionUrl`, `googleBusinessEventTitle`, `googleBusinessEventStartDate`, `googleBusinessEventEndDate`, `googleBusinessOfferCouponCode`, `googleBusinessOfferRedeemOnlineUrl`, `googleBusinessOfferTermsConditions`, `googleBusinessAlertType` |
-| Snapchat | `snapchatType`, `snapchatDescription`, `snapchatLocale`, `snapchatSkipSaveToProfile` |
+| Snapchat | `snapchatType`, `snapchatTitle` (required for `SAVED_STORY`), `snapchatDescription`, `snapchatLocale`, `snapchatSkipSaveToProfile` |
+
+### First Comment Columns
+
+Text in one of these columns is posted as the first comment on that platform: `facebookFirstComment`, `instagramFirstComment`, `tiktokFirstComment`, `youtubeFirstComment`, `linkedinFirstComment`, `redditFirstComment`, `threadsFirstComment`, `twitterFirstComment`, `mastodonFirstComment`, `blueskyFirstComment`, `discordFirstComment`, `slackFirstComment`.
 
 Boolean columns must be `TRUE` or `FALSE`. Enum-like columns are case-insensitive in practice because we normalize them to uppercase before validation.
 

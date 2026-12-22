@@ -11,8 +11,8 @@ TikTok is the place for short-form video. The API has specific restrictions arou
 
 ## Supported Content Types
 
-*   **Videos:** 1 video, up to 10 minutes, or up to 60 minutes on accounts TikTok allows longer videos (see `maxVideoPostDurationSec` below). The bread and butter.
-*   **Photo Mode (Images):** 1-35 images, **JPG/JPEG only**, max **20 MB per image**. They need [music](#music--copyright).
+*   **Videos:** 1 video, up to 10 minutes. For a longer one we ask TikTok what the account allows (up to 60 minutes): it is published if it fits, and rejected with `400` if it doesn't. The bread and butter.
+*   **Photo Mode (Images):** 1-35 images, **JPG/JPEG only**, max **20 MB per image**. They need [music](#music-&-copyright).
 
 ## Quirks & Gotchas
 
@@ -69,7 +69,7 @@ See [Platform Limits](/api-reference/limits#tiktok) for the full breakdown.
 | `locationId` | `string` | Location tag shown on the post, from [Location tags](#location-tags). `VIDEO` and `IMAGE`. Send together with `locationName`. |
 | `locationName` | `string` | Name of the location tag, as returned with `locationId`. Send together with `locationId`. |
 | `thumbnail` | `string` | VIDEO only. Custom cover: the `url` of an image uploaded to bundle.social (`POST /upload`). URLs hosted elsewhere are rejected with `400`, since TikTok only fetches covers from verified domains. JPG or PNG, 360x360 to 1080x1920, up to 20 MB. Overrides `thumbnailOffset`. |
-| `privacy` | `SELF_ONLY` \| `PUBLIC_TO_EVERYONE` \| `MUTUAL_FOLLOW_FRIENDS` \| `FOLLOWER_OF_CREATOR` | TikTok visibility setting. |
+| `privacy` | `SELF_ONLY` \| `PUBLIC_TO_EVERYONE` \| `MUTUAL_FOLLOW_FRIENDS` \| `FOLLOWER_OF_CREATOR` | Who can see the post. **If you leave it out, the post is public** (`PUBLIC_TO_EVERYONE`). |
 | `photoCoverIndex` | `number` | Zero-based cover image index for Photo Mode. |
 | `isBrandContent` | `boolean` | Paid partnership promoting a third-party business. |
 | `isOrganicBrandContent` | `boolean` | Content promoting the creator's own business. |
@@ -142,9 +142,9 @@ GET /api/v1/misc/tiktok/post-settings?teamId=team_123
 | `commentDisabled` | `true` when comments can't be enabled (the creator allows comments from no one). Send `disableComments: true`. |
 | `duetDisabled` | `true` when Duets can't be enabled (Duets set to "Only you", or a private account). Send `disableDuet: true`. |
 | `stitchDisabled` | `true` when Stitches can't be enabled (Stitches set to "Only you", or a private account). Send `disableStitch: true`. |
-| `maxVideoPostDurationSec` | Longest video, in seconds, the account can publish. Can be `null`. Longer videos fail at publish time. |
+| `maxVideoPostDurationSec` | Longest video, in seconds, the account can publish. Can be `null`. For a video over 10 minutes we check this value when you create the post, and reject the post with `400` if the account can't publish it. |
 
-A value the account doesn't allow is not rejected when you create the post. It fails at publish time with `TT:40002`. The same code also means a photo post without [music](#music--copyright).
+A value the account doesn't allow is not rejected when you create the post. It fails at publish time with `TT:40002`. The same code also means a photo post without [music](#music-&-copyright).
 
 <Note>
 Each call counts against the account's TikTok rate limit, so fetch it when building your composer, not before every publish. If TikTok returns incomplete settings, the endpoint returns `502`.
@@ -255,7 +255,7 @@ TikTok provides detailed analytics data: demographics, audience splits, watch me
 | `likes` | Likes | |
 | `comments` | Comments | |
 | `shares` | Shares | |
-| `saves` | - | Returns `0` (not provided by TikTok API) |
+| `saves` | Saves (TikTok calls them favorites) | |
 
 ### Quirks
 - Profile analytics aggregate daily metrics over a 30-day window.

@@ -124,14 +124,17 @@ Want to enable this? [Contact us](https://bundle.social/contact) and we'll enabl
 You'll see a list of jobs with statuses:
 *   `PENDING`: In queue.
 *   `FETCHING_POSTS`: Talking to Instagram...
+*   `FETCHING_ANALYTICS`: Posts are in, now their numbers.
 *   `COMPLETED`: Done!
 *   `FAILED`: Import failed after retries.
-*   `RATE_LIMITED`: Platform said "slow down". We paused it for you.
+*   `RATE_LIMITED`: Platform said "slow down". We paused it and continue on our own.
 
 ---
 
 ## Step 3: Get the Loot
-**Endpoint:** `GET /api/v1/post-history-import/posts`
+**Endpoint:** `GET /api/v1/post-history-import/posts?teamId=...&socialAccountType=INSTAGRAM`
+
+`teamId` and `socialAccountType` are required. Page with `limit` (default 50) and `offset`.
 
 Once status is `COMPLETED`, call this to get the actual data.
 
@@ -142,10 +145,9 @@ Once status is `COMPLETED`, call this to get the actual data.
       "title": "My Cat Video",
       "type": "VIDEO",
       "extraData": null,
-      "analytics": {
-        "likes": 1337,
-        "impressions": 42000
-      }
+      "analytics": [
+        { "likes": 1337, "impressions": 42000, "createdAt": "2026-12-20T10:00:00.000Z" }
+      ]
     },
     {
       "title": "Carousel example",
@@ -157,9 +159,11 @@ Once status is `COMPLETED`, call this to get the actual data.
             "mediaUrl": "https://cdn.platform.com/media/..."
           }
         ]
-      }
+      },
+      "analytics": []
     }
-  ]
+  ],
+  "total": 2
 }
 ```
 
@@ -192,7 +196,9 @@ YouTube history import doesn't return media URLs. Its `extraData` holds `visibil
 If a job hits `RATE_LIMITED`, don't panic. It means we hit the platform's cap (e.g. LinkedIn API limits).
 *   We automatically pause the job.
 *   We set a `rateLimitResetAt` timestamp.
-*   You can retry it after that time.
+*   It continues on its own after that time. You don't need to do anything.
+
+Retry an import yourself only when its status is `FAILED`: `POST /api/v1/post-history-import/{importId}/retry` with `{ "teamId": "..." }`. Any other status returns `400`.
 
 ---
 

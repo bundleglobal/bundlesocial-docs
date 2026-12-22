@@ -32,8 +32,16 @@ The [CLI](/api-reference/cli) builds `data` for you: `--content` → `text`, `-m
 | `uploadIds` | string[] | Up to 4 files, images and videos can be mixed. Videos: MP4 only. |
 | `replySettings` | `EVERYONE` \| `FOLLOWING` \| `MENTIONED_USERS` \| `SUBSCRIBERS` \| `VERIFIED` | Who can reply. |
 | `isAiGenerated` | boolean | Adds X's "made with AI" label to a post with AI-generated media. |
+| `mediaItems` | `{ uploadId, altText? }[]` | Alt text per image, max 1,000 characters. Every `uploadId` must also be in `uploadIds`. |
+| `thread` | `{ text?, uploadIds? }[]` | Publish a thread of up to 25 tweets, in order. The top-level `text` is then ignored. List every file in the top-level `uploadIds` too. |
+| `tweetStorm` | boolean | Split a long `text` into a thread automatically. |
+| `tweetStormNumbering` | boolean | With `tweetStorm`, add "1/n" to each tweet. |
+| `poll` | `{ options, durationMinutes }` | 2-4 options, max 25 characters each. 5 to 10,080 minutes. Not with media, a quote or a thread. |
+| `quoteTweetId` | string | ID of a tweet to quote. |
+| `replyToTweetId` | string | ID of a tweet to reply to. |
+| `subscribersOnly` | boolean | Show the tweet only to your paid subscribers. |
 
-Threads: post the first tweet, then add the rest as replies with `comments:create --post-id <id> -c "..." -c "..."` (X threads go through the [comments](/api-reference/comments) API, not `data`). No analytics surface for X.
+Analytics are on demand and billed from X credits. See [X billing](/api-reference/platforms/twitter#billing).
 
 ```json
 { "TWITTER": { "text": "Shipping day 🚀", "replySettings": "EVERYONE" } }
@@ -144,7 +152,7 @@ Mentions: discover URNs with `integrations:trigger linkedin:mentions --data '{"q
 | `thumbnail` | string (URL) | Cover image (alternative to offset). |
 | `shareToFeed` | boolean | Reels only - also show in the Feed tab. |
 | `collaborators` | string[] | Usernames to invite as collaborators. |
-| `tagged` | `{ username, x?, y? }[]` | People tags for a single-image post. |
+| `tagged` | `{ username, x?, y? }[]` | People tags. On an image, `x` and `y` (0-1) are required. On a video, send the username only. |
 | `locationId` | string | A location Page ID. Find one with `GET /api/v1/misc/instagram/locations?teamId=...&q=...` ([Instagram](/api-reference/platforms/instagram#instagram-misc-endpoints)). |
 | `autoFitImage` / `autoCropImage` | boolean | Let bundle.social fit/crop the image to a valid aspect ratio. |
 | `trialParams` | `{ graduationStrategy: "MANUAL" \| "SS_PERFORMANCE" }` | Reels only - trial reels are shown to non-followers first. |
@@ -178,7 +186,7 @@ Account types are connected via Facebook or directly via Instagram (`instagramCo
 | Field | Type | Notes |
 |---|---|---|
 | `type` | `VIDEO` \| `IMAGE` | `VIDEO` = 1 video; `IMAGE` = photo carousel. |
-| **`privacy`** | `PUBLIC_TO_EVERYONE` \| `MUTUAL_FOLLOW_FRIENDS` \| `FOLLOWER_OF_CREATOR` \| `SELF_ONLY` | Effectively required by TikTok. |
+| `privacy` | `PUBLIC_TO_EVERYONE` \| `MUTUAL_FOLLOW_FRIENDS` \| `FOLLOWER_OF_CREATOR` \| `SELF_ONLY` | Who can see the post. Default: `PUBLIC_TO_EVERYONE`. |
 | `text` | string | Caption. Max 2,200 characters for `VIDEO`, 4,000 for `IMAGE`. |
 | `title` | string | `IMAGE` only. Title of the photo post, max 90 characters. |
 | `uploadIds` | string[] | The video, or 1-35 photos for `type: IMAGE`. Photos: JPG/JPEG only. Video: MP4 or MOV, at least 360×360, 9:16 recommended, up to 10 min (up to 60 min if the account allows it). |
@@ -311,8 +319,11 @@ Set the location up in the dashboard first; details/categories/hours are managed
 
 | Field | Type | Notes |
 |---|---|---|
-| `type` | `STORY` \| `SPOTLIGHT` | Default `STORY`. |
-| `uploadIds` | string[] | One image or video. Video: 5–300s for a Story, 5–180s for a Spotlight, ≥540×960, MP4 up to 400 MB. Images up to 100 MB, not on a Spotlight. |
+| `type` | `STORY` \| `SAVED_STORY` \| `SPOTLIGHT` | Default `STORY`. |
+| `title` | string | Required for `SAVED_STORY`. ≤45 chars. |
+| `storyDuration` | `ONE_DAY` \| `TWO_DAYS` \| `THREE_DAYS` \| `ONE_WEEK` | `STORY` only. How long it stays visible. |
+| `link` / `linkStickerText` / `linkStickerPlacement` | string / string / object | Link sticker on a Story or Spotlight. See [Snapchat](/api-reference/platforms/snapchat#post-options). |
+| `uploadIds` | string[] | One image or video, or 1-20 for a `SAVED_STORY`. Video: 5–300s for a Story, 5–180s for a Saved Story or Spotlight, ≥540×960, MP4 up to 400 MB. Images up to 100 MB, not on a Spotlight. |
 | `text` | string | Alias for `description` (Spotlight). ≤160 chars. |
 | `description` | string | Spotlight description. ≤160 chars. |
 | `locale` | string | Spotlight locale in `en_US` form. Default `en_US`. |

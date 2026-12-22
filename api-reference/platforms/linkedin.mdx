@@ -213,7 +213,7 @@ For general analytics concepts (refresh rates, data retention, what "Returns 0" 
 | `following` | - | Returns `0` (not provided by LinkedIn API) |
 
 #### Organization (Company)
-**Period:** Rolling window (30 days).
+**Period:** Lifetime.
 
 | Metric | Description | Note |
 | :--- | :--- | :--- |
@@ -223,14 +223,14 @@ For general analytics concepts (refresh rates, data retention, what "Returns 0" 
 | `viewsUnique` | Unique page views | |
 | `likes` | Total likes | |
 | `comments` | Total comments | |
-| `postCount` | - | Returns `0` (not provided by LinkedIn API) |
+| `postCount` | Total posts | |
 | `followers` | Followers | |
 | `following` | - | Returns `0` (not provided by LinkedIn API) |
 
 ### Post Analytics
 
 #### Personal Posts
-**Period:** Rolling window (30 days).
+**Period:** Lifetime.
 
 | Metric | Description | Note |
 | :--- | :--- | :--- |
@@ -244,7 +244,7 @@ For general analytics concepts (refresh rates, data retention, what "Returns 0" 
 | `saves` | Saves | If LinkedIn refuses it on a refresh, the last stored value is kept |
 
 #### Organization Posts
-**Period:** Rolling window (30 days).
+**Period:** Lifetime.
 
 <Warning>
 **Only recent posts.** Organization analytics only cover posts published within the last 30 days. Posts authored by members (not the organization/brand itself) are excluded from organization analytics.
@@ -346,6 +346,6 @@ Profile raw analytics for a LinkedIn Page include `followerStatistics`, the Page
 
 - **Personal accounts** do NOT have views analytics for profiles - only organizations get page views.
 - **Organization accounts** have page views for profile analytics. For individual posts, views exist only on video posts (video views); other posts return `0`.
-- Post count and following count are not provided through the LinkedIn API for either account type.
+- Post count is available for organizations only. Following count is not provided for either account type.
 - A personal profile's headline is stored in the social account's `bio`, refreshed when you select the profile, refresh channels and on every daily analytics run.
 - Organization post analytics only include posts from the last 30 days.
