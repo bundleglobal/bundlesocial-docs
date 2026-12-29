@@ -40,6 +40,7 @@ A flow definition is one `trigger` plus up to 100 `steps`. It's what you send as
 | `caseSensitive` | comments, DMs | Default `false` |
 | `payloads` | clicks | Up to 100, each up to 1,000 characters. Only taps with one of these payloads match. Empty = any tap. |
 | `senderExternalIds` | all | Optional. Only react to these people (platform user IDs). Great for testing on your own profile before going public. |
+| `oncePerPerson` | `COMMENT_CREATED` | Default `false`. `true` answers each commenter only once, however many times they comment and on whichever post. See [Comment Flows](/api-reference/automations/how-flows-behave#comment-flows). |
 | `actionDelaySeconds` | all | Wait before running, 0 to 86,400 (24h). Default 0. **Recommended on TikTok: 5-10.** See [Delays](/api-reference/automations/building-flows#delays). |
 
 **Keyword matching** is whole-word and forgiving:
@@ -123,7 +124,9 @@ Media comes from your [uploads](/api-reference/upload-content): upload once with
 
 Every quick reply, button and carousel card needs an `id` (your choice, up to 36 characters, e.g. `"btn-pricing"`). Same rules as in [Direct Messages](/api-reference/direct-messages/sending-messages#message-content): buttons and quick replies need `text`, never both in one message, and a carousel travels alone.
 
-`SEND_PRIVATE_REPLY` is **text only** (Meta allows exactly one private message per comment). `SEND_PUBLIC_COMMENT_REPLY` takes plain `text`: up to 1,000 characters on Facebook, 1,000 bytes on Instagram and **1,200 characters on TikTok**.
+`SEND_PRIVATE_REPLY` takes `text` and up to 3 `buttons`, and the text can then have at most 640 characters. No attachments, quick replies or carousels: Meta allows exactly one private message per comment. Instagram sometimes refuses buttons, and that person then gets no DM, see [Private Replies](/api-reference/direct-messages/private-replies#buttons).
+
+`SEND_PUBLIC_COMMENT_REPLY` takes plain `text`: up to 1,000 characters on Facebook, 1,000 bytes on Instagram and **1,200 characters on TikTok**.
 
 ---
 

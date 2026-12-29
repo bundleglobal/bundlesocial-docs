@@ -6,6 +6,43 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-29">
+**Posting queue:** give a team weekly slots with `PUT /api/v1/post/queue/{teamId}` or on the [Queue](https://bundle.social/dashboard/general/queue) page, then send posts with `addToQueue: true` instead of `postDate`. Each post takes the next free slot. See [Posting Queue](/api-reference/posting-queue).
+
+**Check a post before you create it:** `POST /api/v1/post/validate` takes the same body as Create post, saves nothing, and returns the first problem of every platform at once. See [Post Lifecycle](/api-reference/post-lifecycle#checking-a-post-before-you-create-it).
+
+**Buttons in private replies:** a DM sent in response to an Instagram or Facebook comment can now carry up to 3 buttons, for example a link. Works in `POST /api/v1/conversations/private-reply` and in the `SEND_PRIVATE_REPLY` automation step. See [Private Replies](/api-reference/direct-messages/private-replies#buttons).
+
+**Answer each commenter once:** set `oncePerPerson: true` on a comment trigger and an automation answers every person only once, however many times they comment. Off by default. See [Comment Flows](/api-reference/automations/how-flows-behave#comment-flows).
+
+**Hide replies on Threads:** `HIDE` and `UNHIDE` work on fetched Threads replies. See [Comments API](/api-reference/comments#actions-on-fetched-comments).
+
+**Post history import:**
+- `includeOlder: true` reads past the posts you already have, to reach older ones. See [Import Post History](/api-reference/import-posts#reaching-older-posts).
+- Facebook Reels are now imported as `REEL`, not `VIDEO`. Check your code if it filters by type.
+- Facebook Reels and videos carry their length in seconds as `extraData.duration`. `extraData` was usually `null` for them and can now come without `media`.
+- Videos published through bundle.social are no longer imported a second time from Facebook, and `mediaType: "VIDEO"` now reaches older Facebook videos.
+
+**Facebook analytics:** imported videos get their views and reach on the next analytics refresh, and imported Stories get a final read about 22 hours after publishing.
+
+**YouTube raw analytics:** channel demographics are read once a week instead of daily. One failed report no longer empties the others. With raw analytics on, a new video's first refresh comes 12 to 36 hours after publishing.
+
+**Instagram daily `follower_count` (raw)** now sits on the day it belongs to, one day later than before, and is `null` instead of `0` until Instagram has counted the day. Snapshots saved earlier keep the old values.
+
+**TikTok trending music:** `countryCode` accepts `SA` and `genre` accepts `ARABIC_POP`. See [TikTok Music](/api-reference/platforms/tiktok-music).
+
+**Reddit:** we now ask Reddit to notify authors about replies to new posts.
+
+**Smaller changes you may notice:**
+- `channels[].webhook.url` of Discord and Slack accounts is no longer returned. Posting to those channels works as before.
+- A portal link connects only the platforms it was created for.
+- A webhook endpoint that answers with more than 1 MB counts as a failed delivery. See [Webhooks](/api-reference/webhooks#delivery-&-retries).
+
+**Terms of Service and Privacy Policy:** we updated both. Read the [Terms](https://bundle.social/terms) and the [Privacy Policy](https://bundle.social/privacy).
+
+**SDK 2.81.0** adds the posting queue, post validation, private reply buttons, `oncePerPerson` and `includeOlder`.
+</Update>
+
 <Update label="2026-12-23">
 **bundle.social in the ChatGPT plugin directory:** connect ChatGPT from the [bundle.social plugin](https://chatgpt.com/plugins/plugin_asdk_app_6b12f7f6f8b08191b3db2d7db08151b1) with one click, then type `@bundle.social` in a chat to post, schedule, reply to comments or read analytics. See [MCP](/api-reference/mcp#hosted-server-sign-in).
 </Update>

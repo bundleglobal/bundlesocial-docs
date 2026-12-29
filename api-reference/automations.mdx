@@ -246,6 +246,10 @@ Yes, every matching flow runs (up to 25), and each one sends its own reply. If t
 
 Two flows matched the same message, usually a catch-all flow plus a keyword flow. See [DM Flows](/api-reference/automations/how-flows-behave#dm-flows).
 
+### "Can I answer each commenter only once?"
+
+Yes. Set `oncePerPerson: true` on the `COMMENT_CREATED` trigger. See [Comment Flows](/api-reference/automations/how-flows-behave#comment-flows).
+
 ### "Why did my automation ignore someone's second message?"
 
 The loop brake: in DMs, one automated answer per person per 60 seconds, 6 per hour. The skipped run is in the executions with `AUTOMATION_CONVERSATION_COOLDOWN`. Use quick replies or buttons for back-and-forth conversations, since taps skip this brake.
@@ -268,7 +272,7 @@ With the [Comments API](/api-reference/comments#replying-to-imported-comments), 
 
 ### "Can I DM everyone who commented, not just reply?"
 
-That's exactly what `SEND_PRIVATE_REPLY` is. One private reply per comment, text only, within 7 days of the comment. Those are Meta's rules, not ours.
+That's exactly what `SEND_PRIVATE_REPLY` is. One private reply per comment, text with up to 3 buttons, within 7 days of the comment. Those are Meta's rules, not ours.
 
 ### "Does it work on posts I didn't publish through bundle.social?"
 

@@ -330,6 +330,7 @@ We really try to deliver your webhooks. Here's how hard we try:
 | Setting | Value |
 | :--- | :--- |
 | Timeout | 15 seconds per request |
+| Response size | Up to 1 MB. A larger response counts as a failed attempt. |
 | Max attempts | 6 (initial + 5 retries) |
 | Retry schedule | 1 min, 5 min, 30 min, 2 h, 6 h after each failed attempt (about 8.6 hours in total) |
 | Concurrency | We process up to 50 deliveries simultaneously |

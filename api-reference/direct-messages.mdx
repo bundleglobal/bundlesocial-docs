@@ -175,7 +175,8 @@ Errors come back as `{ "statusCode": 400, "message": "..." }`. The ones specific
 | `400` | `Meta only allows replies within 24 hours...` | The 24-hour window closed |
 | `400` | `This conversation is waiting for the participant to reply first` | Nobody wrote to you yet in this thread |
 | `400` | `Instagram DMs do not support phone buttons` | Use a `URL` button instead |
-| `400` | `Private replies support text only...` | Remove attachments or the carousel from the private reply (buttons and quick replies are rejected as unknown fields) |
+| `400` | `Private replies support text and buttons only...` | Remove attachments or the carousel from the private reply (quick replies are rejected as unknown fields) |
+| `400` | `Instagram refused the buttons in this private reply...` | Instagram limits this account to plain text for now, and the comment's only private reply is used up. See [Buttons](/api-reference/direct-messages/private-replies#buttons). |
 | `400` | `Facebook private replies are only supported for top-level comments` | Facebook doesn't allow private replies to thread replies |
 | `400` | `Facebook private replies must be sent within 7 days of the comment` | The comment is too old |
 | `403` | `Messaging is not enabled for this social account. Enable it first.` | Call `/social-account/messaging/enable` |

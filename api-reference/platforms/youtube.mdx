@@ -152,6 +152,8 @@ YouTube raw analytics include demographics data when enabled for your organizati
 Raw analytics are off until you ask for them. [Ask us to turn them on](/api-reference/analytics#raw-analytics-data); they're included in every paid plan. Until then, the extended fields below (demographics, traffic sources, monetization, etc.) are not collected - only the standard metrics remain.
 </Note>
 
+**First raw report of a new video.** An account's videos are refreshed together once a day, so with raw analytics on, the first refresh comes 12 to 36 hours after publishing.
+
 #### Monetization
 
 Monetization (revenue) data is included in raw analytics only when **both** conditions are met:
@@ -203,7 +205,7 @@ A channel **without monetization** - not in the YouTube Partner Program (YPP), o
 
 #### Channel Demographics
 
-Profile raw analytics carry a channel-wide `demographics` field: viewer percentage by age group and gender, plus views by country (sorted by views, descending). It covers the **last 365 days**, so it's a stable audience picture rather than a noisy 30-day slice. If YouTube returns nothing (or the call fails), the field is `null` and the rest of the run carries on.
+Profile raw analytics carry a channel-wide `demographics` field: viewer percentage by age group and gender, plus views by country (sorted by views, descending). It covers the **last 365 days**, so it's a stable audience picture rather than a noisy 30-day slice. We read it from YouTube **once a week**, and the daily snapshots in between carry the last reading. If YouTube returns nothing (or the call fails), the field is `null` and the rest of the run carries on.
 
 ```json
 {
@@ -316,7 +318,7 @@ Raw YouTube data includes **viewer percentage by age group and gender** and **vi
 </Info>
 
 <Info>
-`lifetimeTotals` covers the video's whole life (the window starts on or before the day before it went live, and runs until today). `averageViewDuration` is in seconds, `averageViewPercentage` is a percentage of the video length. `contentType` / `isShort` come from YouTube's `creatorContentType`. Any of these is `null` when YouTube has no data for the video yet. The normalized `shares` metric is taken from `lifetimeTotals.shares`.
+`lifetimeTotals` covers the video's whole life (the window starts on or before the day before it went live, and runs until today). `averageViewDuration` is in seconds, `averageViewPercentage` is a percentage of the video length. `contentType` / `isShort` come from YouTube's `creatorContentType`. Any of these is `null` when YouTube has no data for the video yet, or when that one report failed; the other reports are still saved. The normalized `shares` metric is taken from `lifetimeTotals.shares`.
 </Info>
 
 <Note>

@@ -131,6 +131,7 @@ Each step has its own status: `PENDING`, `RUNNING`, `COMPLETED`, `FAILED` or `SK
 | `AUTOMATION_CONVERSATION_HOURLY_LIMIT` | `SKIPPED` | DMs: this person already got 6 automated replies in the last hour |
 | `AUTOMATION_COMMENTER_COOLDOWN` | `SKIPPED` | TikTok comments: this commenter got an automated reply less than 60 seconds ago |
 | `AUTOMATION_COMMENTER_HOURLY_LIMIT` | `SKIPPED` | TikTok comments: this commenter already got 6 automated replies in the last hour |
+| `AUTOMATION_PERSON_ALREADY_ANSWERED` | `SKIPPED` | Comment flows with `oncePerPerson`: this person was already answered by this flow |
 | `AUTOMATION_SHARED_PAGE_CLAIMED` | `SKIPPED` | Another team with the same page connected already answered this comment or conversation |
 | `AUTOMATION_EXECUTION_DISABLED` | `SKIPPED` | Automations were briefly paused on our side (for example during a platform incident). Mostly seen on test runs: events that arrive during a pause don't create runs at all. |
 | `AUTOMATIONS_DISABLED` | `SKIPPED` | Automations were switched off for your organization before the run started |
