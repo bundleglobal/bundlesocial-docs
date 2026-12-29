@@ -233,7 +233,6 @@
           {
             "group": "SMB Solutions",
             "pages": [
-              "comparison/ayrshare",
               "comparison/socialpilot",
               "comparison/socialbee",
               "comparison/planoly"
@@ -306,6 +305,11 @@
   },
   "redirects": [
     {
+      "source": "/comparison/ayrshare",
+      "destination": "https://bundle.social/blog/ayrshare-alternative",
+      "permanent": true
+    },
+    {
       "source": "/blog/api-automation-for-content-creators",
       "destination": "https://bundle.social/blog/api-automation-for-content-creators",
       "permanent": true
@@ -362,7 +366,7 @@
     },
     {
       "source": "/blog/social-media-holiday-calendar-2026",
-      "destination": "https://bundle.social/blog/social-media-holiday-calendar-2026",
+      "destination": "https://bundle.social/tools/social-media-holiday-calendar",
       "permanent": true
     },
     {
@@ -377,7 +381,7 @@
     },
     {
       "source": "/blog/white-label-social-media-posting",
-      "destination": "https://bundle.social/blog/white-label-social-media-posting",
+      "destination": "https://bundle.social/blog/white-label-social-media-management",
       "permanent": true
     },
     {
@@ -466,11 +470,6 @@
       "permanent": true
     },
     {
-      "source": "/blog/product-design-by-zalando",
-      "destination": "https://bundle.social/blog/product-design-by-zalando",
-      "permanent": true
-    },
-    {
       "source": "/blog/real-cost-of-cloud",
       "destination": "https://bundle.social/blog/real-cost-of-cloud",
       "permanent": true
@@ -483,11 +482,6 @@
     {
       "source": "/blog/schedule-youtube-shorts-guide",
       "destination": "https://bundle.social/blog/schedule-youtube-shorts-guide",
-      "permanent": true
-    },
-    {
-      "source": "/blog/seo-and-ads-managment",
-      "destination": "https://bundle.social/blog/seo-and-ads-management",
       "permanent": true
     },
     {
