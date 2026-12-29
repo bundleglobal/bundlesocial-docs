@@ -28,7 +28,7 @@ stateDiagram-v2
 | Status | What it means | Can you edit it? |
 | :--- | :--- | :--- |
 | `DRAFT` | Saved, won't be published until you schedule it. | Yes |
-| `SCHEDULED` | Waiting for its `postDate`. | Yes |
+| `SCHEDULED` | Waiting for its `postDate`, which you set or the [posting queue](/api-reference/posting-queue) picked. | Yes |
 | `PROCESSING` | Being published right now. | No |
 | `RETRYING` | A platform failed for a temporary reason and we're trying again. | No |
 | `POSTED` | Published on every platform. | No |
@@ -90,9 +90,25 @@ If your create request times out, you can't tell whether we got it. Send your ow
 
 See the [full example](/api-reference/examples#safe-retries-with-referencekey).
 
-<Tip>
-**Want to check a post without publishing it?** Create it as a `DRAFT`. Drafts go through the same media and field checks and don't count toward your monthly limit. `postDate` is required for drafts too, so send any valid date.
-</Tip>
+## Checking A Post Before You Create It
+
+`POST /api/v1/post/validate` takes the same body as Create post and tells you what is wrong with it. Nothing is saved or published, and it doesn't count toward your limit.
+
+```json
+{
+  "valid": false,
+  "errors": [
+    { "platform": "TWITTER", "path": "data.TWITTER.text", "message": "..." },
+    { "platform": "INSTAGRAM", "path": null, "message": "..." }
+  ]
+}
+```
+
+- The answer is `200` for a valid and an invalid post, so read `valid`. No access to the team, a rate limit or an outage still returns an error status.
+- **Field errors come first.** Once the fields are correct, we check the connected accounts, uploads, media rules, post limits and `referenceKey`, and report the first problem of every platform. Fix them and check again.
+- `platform` is `null` when the problem concerns the whole post. `path` is `null` for account, media and limit checks.
+- **It is stricter than create in one case.** A platform whose account has no Page or channel selected is reported here. Create skips it when another selected account is connected.
+- `valid: true` doesn't guarantee that the platform accepts the post.
 
 ## Deleting A Post
 

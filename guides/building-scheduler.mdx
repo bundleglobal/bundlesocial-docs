@@ -148,6 +148,10 @@ const post = await bundle.post.postCreate({
 **Timezones matter.** Always send `postDate` in **UTC**. If your user is in Tokyo and picks "10:00 AM", convert that to UTC before sending it to us. If you don't, they'll be posting at 3 AM Tokyo time and blaming you. And then they'll blame us. And then we'll blame you again.
 </Warning>
 
+### Use a Weekly Queue
+
+Don't want your users to pick a date for every post? Give the team weekly slots and send `addToQueue: true` instead of `postDate`. The post takes the next free slot. See [Posting Queue](/api-reference/posting-queue).
+
 ### Save as Draft
 
 Set `status: "DRAFT"`. `postDate` is required for drafts too, so send any valid date. Nothing is published until you schedule the post.

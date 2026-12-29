@@ -54,6 +54,10 @@ Platform APIs are inconsistent. Some filters/surfaces may return no data on spec
 Facebook: videos in the Page's video library that aren't published (drafts, scheduled, ad-only uploads) are skipped.
 </Note>
 
+<Note>
+Facebook: imported Reels come back as `type: "REEL"`. Before December 29, 2026 they were saved as `VIDEO`, and those keep that type until you import them again. Videos and Reels you published through bundle.social are already in your posts and aren't imported again.
+</Note>
+
 ### Snapchat
 
 `socialAccountType: "SNAPCHAT"` imports the Public Profile's Spotlights, including ones posted in the Snapchat app, as `VIDEO` posts.
@@ -82,6 +86,25 @@ For a recurring sync ("did this creator post anything new?"), set `onlyLatest: t
 
 We check only the latest `count` posts and import the ones you don't have yet. If nothing is new, nothing is imported and nothing counts toward your limit. On X, every post we read is still billed, new or not.
 
+### Reaching older posts
+
+Every import starts at the newest post and stops after a long run of posts you already have. If you already imported the last few hundred posts, a small `count` can stop before it reaches anything older.
+
+Set `includeOlder: true` to read past the posts you have and continue behind the oldest imported one:
+
+```json
+{
+  "teamId": "team_123",
+  "socialAccountType": "FACEBOOK",
+  "count": 50,
+  "includeOlder": true
+}
+```
+
+- Default is `false`. It can't be combined with `onlyLatest` (`400`).
+- One import reads at most 50 pages from the platform. On a very long history, run it again to go further.
+- On X it changes nothing, because every post we read there is billed.
+
 **Limits:**
 *   **Free:** 5 posts / month (Demo mode)
 *   **Pro:** 100 posts / month
@@ -104,7 +127,7 @@ This is controlled by an organization-level setting. When enabled:
 - Imported posts are included in the regular analytics scanner.
 - You can fetch analytics for imported posts via the standard analytics endpoints using `importedPostId` instead of `postId`.
 - You can force-refresh analytics for imported posts the same way you would for regular posts.
-- **Facebook and Instagram:** the import doesn't write an initial snapshot for posts (it would show `0` impressions and reach). Their first analytics come from the regular refresh, which picks new imports up right away. Stories still get their snapshot at import time, since they expire and aren't refreshed.
+- **Facebook and Instagram:** the import doesn't write an initial snapshot for posts (it would show `0` impressions and reach). Their first analytics come from the regular refresh, which picks new imports up right away. Stories get a snapshot at import time and one final read about 22 hours after publishing, shortly before they expire.
 
 <Note>
 **`importedPostId` vs `postId`:** When querying analytics for imported posts, use `importedPostId` (the imported post's ID). Don't mix it with `postId` + `platformType` - they're mutually exclusive.
@@ -184,7 +207,11 @@ When available, imported posts include:
 }
 ```
 
-If we can't get direct media URLs from the platform endpoint, `extraData` is `null`.
+If we can't get direct media URLs from the platform endpoint, `extraData` has no `media`, and it is `null` when there is nothing else to store. Check for `extraData.media` itself, not only for `extraData`.
+
+<Note>
+Facebook Reels and videos carry their length in seconds as `extraData.duration`, for example `{ "duration": 134.16 }`, usually without `media`. Videos you imported earlier get it when an import lists them again.
+</Note>
 
 <Note>
 YouTube history import doesn't return media URLs. Its `extraData` holds `visibility` (`PUBLIC`, `UNLISTED`, `PRIVATE`) and, for Shorts and other known content types, `contentType` and `isShort`. See [YouTube](/api-reference/platforms/youtube#quirks).

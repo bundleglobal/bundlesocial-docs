@@ -39,6 +39,7 @@
               "api-reference/mcp",
               "api-reference/n8n",
               "api-reference/post-lifecycle",
+              "api-reference/posting-queue",
               "api-reference/platform-parameters",
               {
                 "group": "Connect Social Accounts",

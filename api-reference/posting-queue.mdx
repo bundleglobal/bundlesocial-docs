@@ -1,0 +1,97 @@
+---
+title: Posting Queue
+description: "Set weekly publishing slots once per team, then add posts to the queue. Each post takes the next free slot, so you don't pick dates."
+icon: calendar-clock
+keywords: ["posting queue", "publishing slots", "content queue api", "schedule social media posts", "addtoqueue"]
+"og:title": "Posting Queue API - Weekly Publishing Slots"
+"og:description": "Give a team weekly time slots and send posts with addToQueue. bundle.social schedules each one at the next free slot."
+---
+
+A posting queue is a weekly schedule for a team, for example Monday and Thursday at 9:00. You set it once. After that, you send posts without a date, and each one takes the next free slot.
+
+You can also set it up in the dashboard, under [Queue](https://bundle.social/dashboard/general/queue). Once the team has slots, the post composer shows **Add to queue**.
+
+## Set The Slots
+
+**Endpoint:** `PUT /api/v1/post/queue/{teamId}`
+
+```ts
+await bundle.post.postSetQueue({
+  teamId: "team_123",
+  requestBody: {
+    timezone: "Europe/Warsaw",
+    slots: [
+      { day: "MONDAY", time: "09:00" },
+      { day: "THURSDAY", time: "17:30" },
+    ],
+  },
+});
+```
+
+| Field | Description |
+| :--- | :--- |
+| `timezone` | IANA time zone of the slots, such as `Europe/Warsaw`. |
+| `slots` | Up to 168 weekly slots. `day` is `MONDAY` to `SUNDAY`, `time` is `HH:MM` on a 24-hour clock, in the queue's time zone. |
+
+This **replaces** the whole queue, so always send every slot you want to keep. An empty `slots` list turns the queue off. Posts that are already scheduled keep their dates.
+
+Slots keep their local time when the clocks change: 9:00 in Warsaw stays 9:00 in summer and winter.
+
+## Read The Queue
+
+**Endpoint:** `GET /api/v1/post/queue/{teamId}`
+
+```json
+{
+  "timezone": "Europe/Warsaw",
+  "slots": [
+    { "day": "MONDAY", "time": "09:00" },
+    { "day": "THURSDAY", "time": "17:30" }
+  ],
+  "nextSlots": ["2027-01-04T08:00:00.000Z", "2027-01-07T16:30:00.000Z"]
+}
+```
+
+`nextSlots` lists the next free slots in UTC, up to 10. `timezone` is `null` until the queue is set for the first time.
+
+## Add A Post To The Queue
+
+Send `addToQueue: true` instead of `postDate`, with status `SCHEDULED`:
+
+```ts
+const post = await bundle.post.postCreate({
+  requestBody: {
+    teamId: "team_123",
+    title: "Weekly tip",
+    status: "SCHEDULED",
+    addToQueue: true,
+    socialAccountTypes: ["LINKEDIN"],
+    data: {
+      LINKEDIN: { text: "Our tip of the week." },
+    },
+  },
+});
+
+console.log(post.postDate); // the slot it got
+```
+
+From here on it is a normal scheduled post. You can edit it, move it to another date or delete it.
+
+To move a draft into the queue, send `status: "SCHEDULED"` and `addToQueue: true` to `PATCH /api/v1/post/{id}`.
+
+## How A Slot Is Picked
+
+- **A slot is taken** when a post of the team, other than a draft, is scheduled at exactly that time. It doesn't matter whether it came from the queue or was scheduled by hand.
+- **Deleting or moving a post frees its slot.** Later posts don't move up; the next post you add takes the free slot.
+- **One queue per team, shared by all platforms.** A Facebook post at 9:00 takes 9:00 for Instagram too. Need separate schedules? Use separate teams.
+- **Full days are skipped.** If one of the post's accounts is already at its [daily post limit](/api-reference/rate-limits) on a day (UTC), the post goes to a later day. `nextSlots` doesn't take these limits into account, so the date you get can be later than the first one listed.
+- **Posts sent at the same moment get different slots.**
+
+## Errors
+
+| Status | Message | What to do |
+| :--- | :--- | :--- |
+| `400` | `This team's posting queue has no slots...` | Set the slots first. |
+| `400` | `This team's posting queue has no free slot in the next year.` | Add more slots or delete posts you don't need. |
+| `400` | `Send either postDate or addToQueue, not both` | Remove one of them. |
+| `400` | `postDate is required unless addToQueue is true` | Send a date or add the post to the queue. |

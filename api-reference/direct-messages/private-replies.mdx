@@ -30,10 +30,36 @@ await fetch("https://api.bundle.social/api/v1/conversations/private-reply", {
 
 `fetchedCommentId` is the `id` of a comment you got from the [Comments API](/api-reference/comments) (`GET /api/v1/comment/import/comments`). Works for Facebook and Instagram comments.
 
+## Buttons
+
+Add up to 3 `buttons` to `content`, for example a link:
+
+```json
+{
+  "teamId": "team_123",
+  "fetchedCommentId": "fetched_1",
+  "content": {
+    "text": "Here's the price list you asked for 👇",
+    "buttons": [
+      { "type": "URL", "label": "Open price list", "url": "https://yourshop.com/prices" }
+    ]
+  }
+}
+```
+
+- Instagram takes `URL` and `POSTBACK` buttons, Facebook also `PHONE`. They have the same fields as in [regular messages](/api-reference/direct-messages/sending-messages#message-content).
+- With buttons, the text can have at most **640 characters**.
+
+<Warning>
+**Instagram sometimes refuses buttons.** It can limit an account to plain text for a few days, mostly for commenters who don't follow it. The refused message uses up the comment's only private reply, so that person gets no DM and sending again returns the same `400`. If the message has to arrive, put the link in the text.
+</Warning>
+
+## Rules
+
 Meta has strict rules here, and we follow them:
 
-- **One private reply per comment.** If the first reply went out, sending again returns it with `conflict: true` instead of messaging the person twice. If the first attempt is still in progress or its outcome is unknown, you get `429` (see [Errors](/api-reference/direct-messages#errors)). If the platform rejected it, sending again really tries again.
-- **Text only.** No attachments, buttons, quick replies, or carousels in a private reply.
+- **One private reply per comment.** If the first reply went out, sending again returns it with `conflict: true` instead of messaging the person twice. If the first attempt is still in progress or its outcome is unknown, you get `429` (see [Errors](/api-reference/direct-messages#errors)). If the platform rejected it, sending again really tries again, except when Instagram refused the [buttons](#buttons).
+- **Text, optionally with buttons.** Up to 3 [buttons](#buttons) under the text. No attachments, quick replies or carousels.
 - **The comment must be recent.** Meta accepts private replies up to 7 days after the comment was posted. We check this before sending on Facebook; on Instagram, Meta rejects late replies itself.
 - **Facebook: top-level comments only.** On Facebook you can't send a private reply to a reply inside a comment thread.
 - **Follow-ups wait for the person.** If the reply starts a new conversation, it has `platformData.canReply: false`: you can send more messages only after they answer, and then the usual 24-hour rule applies. If you already had an open conversation with that person, it keeps its reply window.
