@@ -134,7 +134,7 @@ Like `platform`, treat unknown `source` values gracefully.
 
 ### The 24-Hour Rule
 
-This is the one rule you really need to know. **Meta only lets a business send a free-form message within 24 hours of the participant's last message.** After that, you can't answer through the API or automations until the person writes again. A person answering by hand in the bundle.social dashboard has 7 days.
+This is the one rule you really need to know. **Meta only lets a business send a free-form message within 24 hours of the participant's last message.** After that, you have to wait until the person writes again, unless a person on your side writes the reply: those can go out for [up to 7 days](#replies-written-by-a-person). Automations always stop at 24 hours.
 
 - `platformData.lastInboundAt` tells you when the participant last wrote. Use it to show "you can reply for another 3h" in your UI.
 - `platformData.canReply: false` means the conversation was opened by a private reply and the person hasn't answered yet. You have to wait for them.
@@ -143,12 +143,32 @@ If you try anyway, you get a `400`:
 
 | Message | What to do |
 | :--- | :--- |
-| `Meta only allows replies within 24 hours of the participant's last message` | Wait until the participant writes again. |
+| `Meta only allows replies within 24 hours of the participant's last message` | Wait until the participant writes again. If a person wrote this reply, send it with `humanAgent: true`. |
+| `Meta only allows replies within 7 days of the participant's last message` | You sent `humanAgent: true`, but the 7 days are over too. Wait until the participant writes again. |
 | `This conversation is waiting for the participant to reply first` | The person never wrote (or only got a private reply). Nothing to send until they do. |
 
 <Note>
 This isn't us being strict for fun. Meta enforces the window on their side, we just stop the request early so you get a clear error instead of a cryptic one from Graph API.
 </Note>
+
+### Replies Written By A Person
+
+When someone on your team writes the answer, add `humanAgent: true` to the request and the window grows from 24 hours to **7 days** after the participant's last message. It works for Instagram and Facebook, on both endpoints that send into a conversation:
+
+- [`POST /api/v1/conversations/:id/messages`](/api-reference/direct-messages/sending-messages#answer-after-24-hours)
+- [`POST /api/v1/automation-rich-messages/conversations/:conversationId`](/api-reference/automations/building-flows#send-a-rich-message-by-hand)
+
+| Time since the participant's last message | With `humanAgent: true` | Without it |
+| :--- | :--- | :--- |
+| Under 24 hours | Sent | Sent |
+| 24 hours to 7 days | Sent with Meta's `HUMAN_AGENT` tag | `400` |
+| Over 7 days | `400` | `400` |
+
+<Warning>
+Set it only for messages a person wrote, never for automated or AI-generated ones. We can't tell who wrote a message sent with an API key, so we rely on what you send. Meta gives the longer window only to human agents, for questions that couldn't be answered within the first 24 hours.
+</Warning>
+
+The person still has to write to you first: `humanAgent` doesn't open a conversation with `canReply: false`. Replies written in the bundle.social dashboard get the 7 days automatically.
 
 ### Message Status
 
@@ -173,6 +193,7 @@ Errors come back as `{ "statusCode": 400, "message": "..." }`. The ones specific
 | Status | Message | Meaning |
 | :--- | :--- | :--- |
 | `400` | `Meta only allows replies within 24 hours...` | The 24-hour window closed |
+| `400` | `Meta only allows replies within 7 days...` | The 7-day window for [replies written by a person](#replies-written-by-a-person) closed |
 | `400` | `This conversation is waiting for the participant to reply first` | Nobody wrote to you yet in this thread |
 | `400` | `Instagram DMs do not support phone buttons` | Use a `URL` button instead |
 | `400` | `Private replies support text and buttons only...` | Remove attachments or the carousel from the private reply (quick replies are rejected as unknown fields) |
@@ -204,7 +225,7 @@ Up to 30 days. We only have messages that arrived after you enabled messaging on
 
 ### "Can I message someone after 24 hours?"
 
-Not through the API. Once the participant writes again, the window reopens for another 24 hours. In the bundle.social dashboard, a person can answer by hand for up to 7 days after the participant's last message.
+Yes, if a person writes the reply: send it with [`humanAgent: true`](#replies-written-by-a-person) up to 7 days after the participant's last message, or answer in the bundle.social dashboard. Automated messages have to wait until the participant writes again, which reopens the window for another 24 hours.
 
 ### "Do messages from the Instagram app show up too?"
 

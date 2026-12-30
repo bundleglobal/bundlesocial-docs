@@ -146,4 +146,4 @@ Sends a message into a conversation with the **same format as a `SEND_MESSAGE` s
 }
 ```
 
-Returns `{ conversationId, messageId, externalMessageId }`. The 24-hour rule and your message quota apply, same as [sending a normal DM](/api-reference/direct-messages/sending-messages#send-a-message).
+Returns `{ conversationId, messageId, externalMessageId }`. The 24-hour rule and your message quota apply, same as [sending a normal DM](/api-reference/direct-messages/sending-messages#send-a-message). If a person wrote the message, add `humanAgent: true` next to `message` to send it up to 7 days after the participant's last message, see [Replies Written By A Person](/api-reference/direct-messages#replies-written-by-a-person). Flow steps never get the longer window.
