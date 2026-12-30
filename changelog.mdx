@@ -6,6 +6,16 @@ keywords: ["product updates", "new features", "release notes", "social media api
 "og:title": "bundle.social Changelog - Product Updates & New Features"
 "og:description": "Stay up to date with the latest changes to bundle.social. See new features, improvements, and API updates."
 ---
+<Update label="2026-12-30">
+**Answer Instagram and Facebook DMs for up to 7 days through the API:** add `humanAgent: true` when a person wrote the reply, and it can go out up to 7 days after the participant's last message instead of 24 hours. Works in `POST /api/v1/conversations/{id}/messages` and `POST /api/v1/automation-rich-messages/conversations/{conversationId}`. Never set it for automated or AI-generated messages: Meta gives the longer window only to human agents. Without the flag nothing changes, and automations keep the 24-hour window. See [Direct Messages](/api-reference/direct-messages#replies-written-by-a-person).
+
+**How a subscription is billed:** the subscription in `GET /api/v1/organization` has a new `collectionMethod` field: `charge_automatically` for card payments, `send_invoice` for customers who pay by invoice.
+
+**Paying by invoice:** if you pay us by invoice, [Billing](https://bundle.social/dashboard/organization/billing) now shows each open invoice with its due date. To change your plan, contact us.
+
+**SDK 2.82.0** adds `humanAgent` and `collectionMethod`.
+</Update>
+
 <Update label="2026-12-29">
 **Posting queue:** give a team weekly slots with `PUT /api/v1/post/queue/{teamId}` or on the [Queue](https://bundle.social/dashboard/general/queue) page, then send posts with `addToQueue: true` instead of `postDate`. Each post takes the next free slot. See [Posting Queue](/api-reference/posting-queue).
 

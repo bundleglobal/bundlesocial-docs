@@ -5,7 +5,7 @@ icon: paper-plane
 keywords: ["send instagram dm api", "messenger send api", "quick replies", "carousel message"]
 ---
 
-Send messages into an existing conversation. You can only answer people who wrote to you in the last 24 hours, see [the 24-hour rule](/api-reference/direct-messages#the-24-hour-rule). To start from a comment instead, use a [private reply](/api-reference/direct-messages/private-replies).
+Send messages into an existing conversation. You can only answer people who wrote to you in the last 24 hours (7 days for a [reply written by a person](#answer-after-24-hours)), see [the 24-hour rule](/api-reference/direct-messages#the-24-hour-rule). To start from a comment instead, use a [private reply](/api-reference/direct-messages/private-replies).
 
 ## Send A Message
 
@@ -42,6 +42,19 @@ Regular sends are **not** deduplicated. If a send times out on your side, list t
 </Warning>
 
 If the platform rejects the message, the call returns an error status (see [Errors](/api-reference/direct-messages#errors)), not a `200`. The failed message still stays in the thread with `status: "FAILED"` and an `error`, and your webhook gets it as `conversation.message.created`.
+
+### Answer After 24 Hours
+
+If a person wrote the reply, add `humanAgent: true` next to `content`. The message can then go out up to 7 days after the participant's last message, on Instagram and Facebook:
+
+```json
+{
+  "content": { "text": "Sorry for the wait! Your order ships tomorrow." },
+  "humanAgent": true
+}
+```
+
+You can send it with every reply your team writes: within the first 24 hours the message goes out as a normal one. Never set it for automated or AI-generated messages, see [Replies Written By A Person](/api-reference/direct-messages#replies-written-by-a-person).
 
 ---
 
